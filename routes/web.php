@@ -1,23 +1,52 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Meeting;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MeetingController;
 use App\Http\Controllers\MeetingNotificationController;
 use App\Http\Controllers\GoogleCalendarController;
 
-Route::get('/', [LoginController::class, 'showLogin'])->name('login');
+// Halaman Login
+Route::get('/', [LoginController::class, 'showLogin'])
+    ->name('login');
 
-Route::post('/login', [LoginController::class, 'login'])->name('login.process');
+Route::post('/login', [LoginController::class, 'login'])
+    ->name('login.process');
+
+// Halaman Daftar
+Route::get('/register', [LoginController::class, 'showRegister'])
+    ->name('register');
+
+Route::post('/register', [LoginController::class, 'register'])
+    ->name('register.process');
 
 Route::middleware('auth')->group(function () {
 
+    // Dashboard Kalender
     Route::get('/dashboard', function () {
-        return view('dashboard');
+
+        $meetings = Meeting::where('created_by', Auth::id())
+            ->get([
+                'id',
+                'title',
+                'meeting_date',
+                'start_time',
+                'repeat_type',
+                'status'
+            ]);
+
+        return view('dashboard', compact('meetings'));
+
     })->name('dashboard');
 
+    // Data Meeting
     Route::resource('meetings', MeetingController::class);
+
+    // Tandai agenda selesai
+    Route::post('/meetings/{meeting}/complete', [MeetingController::class, 'complete'])
+        ->name('meetings.complete');
 
     // Ekspor agenda ke kalender HP
     Route::get('/meetings/{meeting}/calendar', [MeetingController::class, 'exportCalendar'])

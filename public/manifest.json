@@ -1,0 +1,24 @@
+{
+    "name": "MeetAlert",
+    "short_name": "MeetAlert",
+    "id":"/dashboard",
+    "description": "Aplikasi pengingat jadwal dan kegiatan meeting",
+    "start_url": "/dashboard",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#fff5f6",
+    "theme_color": "#873b50",
+    "orientation": "portrait",
+    "icons": [
+        {
+            "src": "/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}

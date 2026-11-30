@@ -17,6 +17,46 @@ class MeetingController extends Controller
             ->latest()
             ->get();
 
+        $sekarang = now();
+
+        foreach ($meetings as $meeting) {
+
+            if ($meeting->status === 'completed') {
+                $status = 'completed';
+            } else {
+                $waktuAgenda = Carbon::parse(
+                    $meeting->meeting_date . ' ' . $meeting->start_time
+                );
+
+                // Untuk agenda berulang, cari jadwal berikutnya.
+                while (
+                    $waktuAgenda->lt($sekarang) &&
+                    $meeting->repeat_type !== 'sekali'
+                ) {
+                    if ($meeting->repeat_type === 'harian') {
+                        $waktuAgenda->addDay();
+                    } elseif ($meeting->repeat_type === 'mingguan') {
+                        $waktuAgenda->addWeek();
+                    } else {
+                        break;
+                    }
+                }
+
+                if (
+                    $meeting->repeat_type === 'sekali' &&
+                    $waktuAgenda->lt($sekarang)
+                ) {
+                    $status = 'overdue';
+                } elseif ($waktuAgenda->isToday()) {
+                    $status = 'today';
+                } else {
+                    $status = 'in_progress';
+                }
+            }
+
+            $meeting->setAttribute('display_status', $status);
+        }
+
         return view('meetings.index', compact('meetings'));
     }
 
@@ -42,7 +82,6 @@ class MeetingController extends Controller
 
         $meeting = Meeting::create($validated);
 
-        // Sinkronkan agenda ke Google Calendar
         try {
             $googleCalendar->sync($meeting);
         } catch (\Throwable $e) {
@@ -87,7 +126,6 @@ class MeetingController extends Controller
 
         $meeting->update($validated);
 
-        // Perbarui agenda di Google Calendar
         try {
             $googleCalendar->sync($meeting);
         } catch (\Throwable $e) {
@@ -104,13 +142,25 @@ class MeetingController extends Controller
             ->with('success', 'Pengingat berhasil diperbarui.');
     }
 
+    // Tandai agenda sebagai selesai.
+    public function complete(Meeting $meeting)
+    {
+        $this->authorizeOwner($meeting);
+
+        $meeting->update([
+            'status' => 'completed'
+        ]);
+
+        return redirect()->route('meetings.index')
+            ->with('success', 'Agenda berhasil ditandai selesai.');
+    }
+
     public function destroy(
         Meeting $meeting,
         GoogleCalendarService $googleCalendar
     ) {
         $this->authorizeOwner($meeting);
 
-        // Hapus agenda dari Google Calendar
         try {
             $googleCalendar->delete($meeting);
         } catch (\Throwable $e) {
@@ -128,7 +178,7 @@ class MeetingController extends Controller
         abort_unless($meeting->created_by == Auth::id(), 403);
     }
 
-    // Ekspor agenda ke kalender HP
+    // Ekspor agenda ke kalender HP.
     public function exportCalendar(Meeting $meeting)
     {
         $this->authorizeOwner($meeting);
@@ -178,8 +228,10 @@ class MeetingController extends Controller
             $meeting->meeting_date . ' ' . $meeting->start_time
         );
 
-        // Cari jadwal berikutnya jika tanggal sudah lewat.
-        while ($waktuAgenda->isPast() && $meeting->repeat_type !== 'sekali') {
+        while (
+            $waktuAgenda->isPast() &&
+            $meeting->repeat_type !== 'sekali'
+        ) {
             if ($meeting->repeat_type === 'harian') {
                 $waktuAgenda->addDay();
             } elseif ($meeting->repeat_type === 'mingguan') {
@@ -187,7 +239,6 @@ class MeetingController extends Controller
             }
         }
 
-        // Pengingat sekali yang sudah lewat tidak dijadwalkan.
         if ($waktuAgenda->isPast()) {
             return;
         }

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notifikasi - MeetAlert</title>
+    <title>Notifikasi & Suara Alarm</title>
 
     <style>
         * {
@@ -14,105 +14,245 @@
         }
 
         body {
-            background: #f4f6fb;
-            color: #26334d;
+            background: #fff5f6;
+            color: #3d2930;
+            min-height: 100vh;
         }
 
-        .sidebar {
-            width: 250px;
-            height: 100vh;
-            background: #14213d;
-            color: white;
-            position: fixed;
-            padding: 30px 20px;
+        /* HEADER */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 17px 5%;
+            background: white;
+            border-bottom: 1px solid #f1dfe5;
+            position: relative;
+            z-index: 20;
         }
 
-        .logo {
-            font-size: 25px;
-            font-weight: bold;
-            margin-bottom: 10px;
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
         }
 
-        .subtitle {
-            color: #aab6cc;
-            font-size: 12px;
-            margin-bottom: 40px;
-        }
-
-        .menu {
-            display: block;
-            color: #cbd5e1;
+        /* TOMBOL KEMBALI */
+        .btn-kembali {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
             text-decoration: none;
-            padding: 14px;
-            border-radius: 9px;
-            margin-bottom: 10px;
+            color: #541b2b;
+            background: #fff5f6;
+            border-radius: 50%;
+            font-size: 25px;
+            line-height: 1;
+            padding: 0;
+            flex-shrink: 0;
         }
 
-        .menu.active, .menu:hover {
-            background: #263b61;
-            color: white;
+        .btn-kembali span {
+            display: block;
+            transform: translateY(-2px);
         }
 
-        .logout button {
+        .btn-kembali:hover {
+            background: #f8e5eb;
+        }
+
+        .header-title {
+            color: #541b2b;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .menu-settings {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .btn-menu {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: #fff5f6;
+            color: #541b2b;
+            border-radius: 50%;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 48px;
+            width: 210px;
+            background: white;
+            border: 1px solid #f1dfe5;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.10);
+            overflow: hidden;
+        }
+
+        .dropdown.show {
+            display: block;
+        }
+
+        .dropdown a,
+        .dropdown button {
             display: block;
             width: 100%;
-            color: #cbd5e1;
-            background: transparent;
-            border: none;
+            padding: 13px 16px;
             text-align: left;
-            padding: 14px;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        .main {
-            margin-left: 250px;
-            padding: 35px;
-        }
-
-        .header {
-            margin-bottom: 30px;
-        }
-
-        .header h1 {
-            color: #14213d;
-            font-size: 27px;
-            margin-bottom: 8px;
-        }
-
-        .header p {
-            color: #7b879c;
-        }
-
-        .btn-suara {
-            margin-top: 15px;
-            padding: 10px 18px;
-            background: #244b85;
-            color: white;
-            border: none;
-            border-radius: 7px;
-            cursor: pointer;
-        }
-
-        .btn-suara:hover {
-            background: #14213d;
-        }
-
-        .btn-suara:disabled {
-            background: #64748b;
-            cursor: default;
-        }
-
-        .card {
+            text-decoration: none;
+            color: #541b2b;
             background: white;
-            padding: 25px;
-            border-radius: 14px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .dropdown a:hover,
+        .dropdown button:hover {
+            background: #fff5f6;
+        }
+
+        /* KONTEN */
+        .main {
+            width: 90%;
+            max-width: 1050px;
+            margin: 30px auto;
+        }
+
+        /* PENGATURAN SUARA */
+        .sound-box {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            margin-bottom: 22px;
             box-shadow: 0 4px 18px rgba(0,0,0,.04);
         }
 
+        .sound-box h3 {
+            color: #541b2b;
+            font-size: 17px;
+            margin-bottom: 18px;
+        }
+
+        .sound-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .sound-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 15px;
+            border: 1px solid #f1dfe5;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .sound-option:hover {
+            background: #fff5f6;
+            border-color: #c45d78;
+        }
+
+        .sound-option.selected {
+            background: #fff5f6;
+            border-color: #873b50;
+        }
+
+        .sound-option input {
+            display: none;
+        }
+
+        .custom-radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #c7adb5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sound-option.selected .custom-radio {
+            border-color: #873b50;
+        }
+
+        .sound-option.selected .custom-radio::after {
+            content: "";
+            width: 10px;
+            height: 10px;
+            background: #873b50;
+            border-radius: 50%;
+        }
+
+        .sound-name {
+            color: #3d2930;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* TOMBOL AKTIFKAN SUARA */
+        .btn-suara {
+            margin-top: 18px;
+            padding: 12px 20px;
+            background: #873b50;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .btn-suara:hover {
+            background: #541b2b;
+        }
+
+        .btn-suara:disabled {
+            background: #927b83;
+            cursor: default;
+        }
+
+        .status-suara {
+            margin-top: 10px;
+            color: #927b83;
+            font-size: 13px;
+        }
+
+        /* DAFTAR NOTIFIKASI */
+        .card {
+            width: 100%;
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.04);
+        }
+
+        .card-heading {
+            color: #541b2b;
+            font-size: 17px;
+            margin-bottom: 5px;
+        }
+
         .notification {
-            padding: 20px 10px;
-            border-bottom: 1px solid #edf0f5;
+            padding: 22px 5px;
+            border-bottom: 1px solid #f1dfe5;
+            overflow-wrap: anywhere;
         }
 
         .notification:last-child {
@@ -120,33 +260,45 @@
         }
 
         .notification strong {
-            color: #244b85;
+            color: #873b50;
             font-size: 16px;
         }
 
         .notification p {
-            margin-top: 8px;
-            color: #475569;
+            margin-top: 9px;
+            color: #5b454d;
+            line-height: 1.6;
+            font-size: 14px;
         }
 
         .notification small {
             display: block;
             margin-top: 10px;
-            color: #94a3b8;
+            color: #927b83;
+            line-height: 1.5;
+            font-size: 12px;
         }
 
+        /* TOMBOL AKSI */
         .actions {
             display: flex;
             gap: 10px;
-            margin-top: 15px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .actions form {
+            margin: 0;
         }
 
         .actions button {
-            padding: 9px 15px;
+            padding: 10px 16px;
             color: white;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
+            transition: .2s;
+            font-size: 13px;
         }
 
         .btn-matikan {
@@ -154,13 +306,14 @@
         }
 
         .btn-tunda {
-            background: #244b85;
+            background: #873b50;
         }
 
         .actions button:hover {
             opacity: .85;
         }
 
+        /* STATUS NOTIFIKASI */
         .status {
             display: inline-block;
             margin-top: 12px;
@@ -177,28 +330,122 @@
             background: #e8f5e9;
             color: #287d3c;
             border-radius: 8px;
+            font-size: 13px;
         }
 
         .empty {
-            color: #8792a5;
+            color: #927b83;
             text-align: center;
             padding: 40px 20px;
         }
 
         .empty h3 {
             margin-bottom: 10px;
+            color: #873b50;
         }
 
-        @media (max-width: 768px) {
-            .sidebar {
-                width: 100%;
-                height: auto;
-                position: relative;
+        /* RESPONSIVE TABLET */
+        @media (max-width: 750px) {
+            .main {
+                width: 92%;
+                margin: 25px auto;
+            }
+        }
+
+        /* RESPONSIVE HANDPHONE */
+        @media (max-width: 500px) {
+            .top-header {
+                padding: 15px 13px;
+            }
+
+            .header-left {
+                gap: 9px;
+            }
+
+            .header-title {
+                font-size: 17px;
+            }
+
+            .btn-kembali {
+                width: 36px;
+                height: 36px;
+                font-size: 23px;
+            }
+
+            .btn-menu {
+                width: 36px;
+                height: 36px;
             }
 
             .main {
-                margin-left: 0;
-                padding: 20px;
+                width: 92%;
+                margin: 22px auto;
+            }
+
+            .sound-box {
+                padding: 17px;
+            }
+
+            .sound-box h3 {
+                font-size: 16px;
+            }
+
+            .sound-list {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .sound-option {
+                padding: 12px;
+            }
+
+            .btn-suara {
+                width: 100%;
+            }
+
+            .card {
+                padding: 17px;
+            }
+
+            .notification {
+                padding: 20px 3px;
+            }
+
+            .notification strong {
+                font-size: 15px;
+            }
+
+            .notification p {
+                font-size: 13px;
+            }
+
+            .actions {
+                gap: 8px;
+            }
+
+            .actions form {
+                flex: 1;
+            }
+
+            .actions button {
+                width: 100%;
+                padding: 10px 8px;
+                font-size: 12px;
+            }
+
+            .empty {
+                padding: 35px 10px;
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .header-title {
+                font-size: 15px;
+            }
+
+            .header-left {
+                gap: 7px;
             }
         }
     </style>
@@ -206,192 +453,542 @@
 
 <body>
 
-<div class="sidebar">
+    <!-- HEADER -->
+    <header class="top-header">
 
-    <div class="logo">MeetAlert</div>
-    <div class="subtitle">Smart Reminder System</div>
+        <div class="header-left">
+            <a href="{{ route('dashboard') }}"
+               class="btn-kembali"
+               title="Kembali"
+               aria-label="Kembali">
+                <span>&lt;</span>
+            </a>
 
-    <a href="{{ route('dashboard') }}" class="menu">
-        Dashboard
-    </a>
+            <h1 class="header-title">
+                Notifikasi & Suara Alarm
+            </h1>
+        </div>
 
-    <a href="{{ route('meetings.index') }}" class="menu">
-        Agenda Pengingat
-    </a>
+        <div class="menu-settings">
+            <button type="button" class="btn-menu" id="btnMenu">
+                ⋮
+            </button>
 
-    <a href="{{ route('notifications.index') }}" class="menu active">
-        Notifikasi
-    </a>
+            <div class="dropdown" id="dropdownMenu">
 
-    <form method="POST" action="{{ route('logout') }}" class="logout">
-        @csrf
-        <button type="submit">Keluar</button>
-    </form>
+                <a href="{{ route('notifications.index') }}">
+                    Notifikasi & Suara Alarm
+                </a>
 
-</div>
+                <a href="{{ route('meetings.index') }}">
+                    To-Do
+                </a>
 
-<div class="main">
+                <a href="{{ route('dashboard') }}">
+                    Kalender
+                </a>
 
-    <div class="header">
-        <h1>Notifikasi Pengingat</h1>
-        <p>Daftar pemberitahuan dari agenda dan kegiatanmu.</p>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit">Keluar Akun</button>
+                </form>
 
-        <button id="aktifkanSuara" class="btn-suara">
-            🔔 Aktifkan Suara Alarm
-        </button>
-
-        <p id="statusSuara" style="margin-top: 10px; color: #64748b;">
-            Suara alarm belum diaktifkan.
-        </p>
-    </div>
-
-    <div class="card">
-
-        @if(session('success'))
-            <div class="success">
-                {{ session('success') }}
             </div>
-        @endif
+        </div>
 
-        @forelse($notifications as $notification)
+    </header>
 
-            <div class="notification">
+    <!-- KONTEN UTAMA -->
+    <main class="main">
 
-                <strong>{{ $notification->reminder_type }}</strong>
+        <!-- PENGATURAN SUARA -->
+        <div class="sound-box">
 
-                <p>{{ $notification->message }}</p>
+            <h3>Pengaturan Suara Notifikasi</h3>
 
-                <small>
-                    Jadwal:
-                    {{ \Carbon\Carbon::parse($notification->scheduled_at)->format('d-m-Y H:i') }}
-                </small>
+            <div class="sound-list">
 
-                @if($notification->snoozed_until)
+                <label class="sound-option" data-sound="denting">
+                    <input type="radio" name="pilihanSuara" value="denting">
+                    <span class="custom-radio"></span>
+                    <span class="sound-name">Denting</span>
+                </label>
+
+                <label class="sound-option" data-sound="digital">
+                    <input type="radio" name="pilihanSuara" value="digital">
+                    <span class="custom-radio"></span>
+                    <span class="sound-name">Digital</span>
+                </label>
+
+                <label class="sound-option" data-sound="lembut">
+                    <input type="radio" name="pilihanSuara" value="lembut">
+                    <span class="custom-radio"></span>
+                    <span class="sound-name">Lembut</span>
+                </label>
+
+                <label class="sound-option" data-sound="klasik">
+                    <input type="radio" name="pilihanSuara" value="klasik">
+                    <span class="custom-radio"></span>
+                    <span class="sound-name">Alarm Klasik</span>
+                </label>
+
+            </div>
+
+            <button id="aktifkanSuara" class="btn-suara">
+                Aktifkan Suara Alarm
+            </button>
+
+            <p id="statusSuara" class="status-suara">
+                Suara alarm belum diaktifkan.
+            </p>
+
+        </div>
+
+        <!-- DAFTAR NOTIFIKASI -->
+        <div class="card">
+
+            <h3 class="card-heading">Daftar Pemberitahuan</h3>
+
+            @if(session('success'))
+                <div class="success">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @forelse($notifications as $notification)
+
+                <div class="notification">
+
+                    <strong>{{ $notification->reminder_type }}</strong>
+
+                    <p>{{ $notification->message }}</p>
+
                     <small>
-                        Ditunda sampai:
-                        {{ \Carbon\Carbon::parse($notification->snoozed_until)->format('d-m-Y H:i') }}
+                        Jadwal:
+                        {{ \Carbon\Carbon::parse($notification->scheduled_at)->format('d-m-Y H:i') }}
                     </small>
-                @endif
 
-                @if($notification->sent_at)
-                    <small>
-                        Diproses:
-                        {{ \Carbon\Carbon::parse($notification->sent_at)->format('d-m-Y H:i') }}
-                    </small>
-                @endif
+                    @if($notification->snoozed_until)
+                        <small>
+                            Ditunda sampai:
+                            {{ \Carbon\Carbon::parse($notification->snoozed_until)->format('d-m-Y H:i') }}
+                        </small>
+                    @endif
 
-                @if($notification->is_read)
-                    <span class="status">Dimatikan</span>
-                @else
-                    <div class="actions">
+                    @if($notification->sent_at)
+                        <small>
+                            Diproses:
+                            {{ \Carbon\Carbon::parse($notification->sent_at)->format('d-m-Y H:i') }}
+                        </small>
+                    @endif
 
-                        <form action="{{ route('notifications.matikan', $notification->id) }}" method="POST">
-                            @csrf
-                            <button type="submit" class="btn-matikan">
-                                Matikan
-                            </button>
-                        </form>
+                    @if($notification->is_read)
 
-                        <form action="{{ route('notifications.tunda', $notification->id) }}" method="POST">
-                            @csrf
-                            <button type="submit" class="btn-tunda">
-                                Tunda 5 Menit
-                            </button>
-                        </form>
+                        <span class="status">Dimatikan</span>
 
-                    </div>
-                @endif
+                    @else
 
-            </div>
+                        <div class="actions">
 
-        @empty
+                            <form action="{{ route('notifications.matikan', $notification->id) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="btn-matikan">
+                                    Matikan
+                                </button>
+                            </form>
 
-            <div class="empty">
-                <h3>🔔 Belum Ada Notifikasi</h3>
-                <p>Pengingat kegiatanmu akan muncul di sini.</p>
-            </div>
+                            <form action="{{ route('notifications.tunda', $notification->id) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="btn-tunda">
+                                    Tunda 5 Menit
+                                </button>
+                            </form>
 
-        @endforelse
+                        </div>
 
-    </div>
+                    @endif
 
-</div>
+                </div>
 
-<!-- File suara alarm MP3 -->
-<audio id="alarmAudio" src="{{ asset('alarm2.mp3') }}" preload="auto" loop></audio>
+            @empty
 
-<script>
-    let pemeriksaanAlarm = null;
-    let suaraAktif = false;
+                <div class="empty">
+                    <h3>Belum Ada Notifikasi</h3>
+                    <p>Pengingat kegiatanmu akan muncul di sini.</p>
+                </div>
 
-    const tombolSuara = document.getElementById('aktifkanSuara');
-    const statusSuara = document.getElementById('statusSuara');
-    const alarmAudio = document.getElementById('alarmAudio');
+            @endforelse
 
-    // Memulai suara alarm MP3
-    async function mulaiAlarm() {
-        if (!suaraAktif || !alarmAudio.paused) return;
+        </div>
 
-        try {
-            await alarmAudio.play();
+    </main>
 
-            statusSuara.textContent =
-                '🔔 Ada pengingat! Alarm sedang berbunyi.';
+    <!-- AUDIO -->
+    <audio id="alarmAudio" src="{{ asset('alarm2.mp3') }}" preload="auto" loop></audio>
+    <audio id="previewAudio" src="{{ asset('alarm2.mp3') }}" preload="auto"></audio>
 
-        } catch (error) {
-            console.error('Gagal memutar suara alarm:', error);
+    <script>
 
-            statusSuara.textContent =
-                'Gagal memutar alarm. Periksa file alarm2.mp3.';
+        // MENU TITIK TIGA
+        const btnMenu = document.getElementById('btnMenu');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+
+        btnMenu.addEventListener('click', function (event) {
+            event.stopPropagation();
+            dropdownMenu.classList.toggle('show');
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!dropdownMenu.contains(event.target) && event.target !== btnMenu) {
+                dropdownMenu.classList.remove('show');
+            }
+        });
+
+
+        // PENGATURAN SUARA
+        let pemeriksaanAlarm = null;
+        let suaraAktif = false;
+        let alarmSedangBerbunyi = false;
+        let generatedAlarmInterval = null;
+        let audioContext = null;
+        let sedangMemeriksa = false;
+
+        const tombolSuara = document.getElementById('aktifkanSuara');
+        const statusSuara = document.getElementById('statusSuara');
+        const alarmAudio = document.getElementById('alarmAudio');
+        const previewAudio = document.getElementById('previewAudio');
+
+        const pilihanSuara = document.querySelectorAll('.sound-option');
+
+        let suaraTerpilih =
+            localStorage.getItem('meetAlertSoundChoice') || 'klasik';
+
+
+        // MEMPERBARUI PILIHAN SUARA
+        function perbaruiPilihan() {
+
+            pilihanSuara.forEach(function (option) {
+
+                const radio = option.querySelector('input');
+
+                if (radio.value === suaraTerpilih) {
+                    radio.checked = true;
+                    option.classList.add('selected');
+                } else {
+                    radio.checked = false;
+                    option.classList.remove('selected');
+                }
+
+            });
+
         }
-    }
 
-    // Menghentikan suara alarm MP3
-    function hentikanAlarm() {
-        alarmAudio.pause();
-        alarmAudio.currentTime = 0;
-    }
+        perbaruiPilihan();
 
-    // Memeriksa apakah ada pengingat yang waktunya tiba
-    async function periksaAlarm() {
-        try {
-            const response = await fetch(
-                "{{ route('notifications.checkAlarm') }}"
-            );
 
-            if (!response.ok) return;
+        // MENGHENTIKAN PREVIEW
+        function hentikanPreview() {
 
-            const notifications = await response.json();
+            previewAudio.pause();
+            previewAudio.currentTime = 0;
 
-            if (notifications.length > 0) {
-                await mulaiAlarm();
-            } else {
-                hentikanAlarm();
+        }
 
-                statusSuara.textContent =
-                    'Tidak ada pengingat yang perlu dibunyikan.';
+
+        // MENGHENTIKAN ALARM
+        function hentikanAlarm() {
+
+            alarmSedangBerbunyi = false;
+
+            alarmAudio.pause();
+            alarmAudio.currentTime = 0;
+
+            if (generatedAlarmInterval) {
+                clearInterval(generatedAlarmInterval);
+                generatedAlarmInterval = null;
             }
 
-        } catch (error) {
-            console.error('Gagal memeriksa alarm:', error);
         }
-    }
 
-    // Mengaktifkan suara setelah tombol diklik
-    tombolSuara.addEventListener('click', async function () {
-        suaraAktif = true;
 
-        tombolSuara.disabled = true;
-        tombolSuara.textContent = '✓ Suara Alarm Aktif';
+        // AUDIO CONTEXT
+        function dapatkanAudioContext() {
 
-        statusSuara.textContent =
-            'Suara alarm berhasil diaktifkan.';
+            if (!audioContext) {
 
-        await periksaAlarm();
+                const AudioContextClass =
+                    window.AudioContext || window.webkitAudioContext;
 
-        pemeriksaanAlarm = setInterval(periksaAlarm, 3000);
-    });
-</script>
+                if (!AudioContextClass) {
+                    throw new Error('Browser tidak mendukung Web Audio API.');
+                }
+
+                audioContext = new AudioContextClass();
+
+            }
+
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+
+            return audioContext;
+
+        }
+
+
+        // MEMBUAT NADA SUARA
+        function bunyikanNada(frekuensi, waktu, durasi, jenis, volume) {
+
+            const context = dapatkanAudioContext();
+
+            const oscillator = context.createOscillator();
+            const gain = context.createGain();
+
+            const mulai = context.currentTime + waktu;
+
+            oscillator.type = jenis;
+            oscillator.frequency.setValueAtTime(frekuensi, mulai);
+
+            gain.gain.setValueAtTime(0.001, mulai);
+
+            gain.gain.exponentialRampToValueAtTime(
+                volume,
+                mulai + 0.04
+            );
+
+            gain.gain.exponentialRampToValueAtTime(
+                0.001,
+                mulai + durasi
+            );
+
+            oscillator.connect(gain);
+            gain.connect(context.destination);
+
+            oscillator.start(mulai);
+            oscillator.stop(mulai + durasi + 0.05);
+
+        }
+
+
+        // POLA SUARA
+        function putarPolaSuara(jenis) {
+
+            if (jenis === 'denting') {
+
+                bunyikanNada(1046, 0, 0.9, 'sine', 0.20);
+                bunyikanNada(1318, 0.05, 0.8, 'sine', 0.10);
+                bunyikanNada(1567, 0.65, 0.9, 'sine', 0.17);
+                bunyikanNada(1318, 1.15, 0.9, 'sine', 0.12);
+
+            } else if (jenis === 'digital') {
+
+                bunyikanNada(880, 0, 0.25, 'square', 0.09);
+                bunyikanNada(1174, 0.35, 0.25, 'square', 0.09);
+                bunyikanNada(880, 0.75, 0.25, 'square', 0.09);
+                bunyikanNada(1174, 1.1, 0.4, 'square', 0.09);
+
+            } else if (jenis === 'lembut') {
+
+                bunyikanNada(523, 0, 0.9, 'sine', 0.16);
+                bunyikanNada(659, 0.4, 0.9, 'sine', 0.13);
+                bunyikanNada(784, 0.8, 1.1, 'sine', 0.12);
+                bunyikanNada(659, 1.3, 1.0, 'sine', 0.10);
+
+            }
+
+        }
+
+
+        // PILIH SUARA DAN LANGSUNG PUTAR
+        pilihanSuara.forEach(function (option) {
+
+            option.addEventListener('click', async function () {
+
+                suaraTerpilih = option.dataset.sound;
+
+                localStorage.setItem(
+                    'meetAlertSoundChoice',
+                    suaraTerpilih
+                );
+
+                perbaruiPilihan();
+
+                hentikanAlarm();
+                hentikanPreview();
+
+                try {
+
+                    if (suaraTerpilih === 'klasik') {
+
+                        previewAudio.currentTime = 0;
+                        await previewAudio.play();
+
+                    } else {
+
+                        putarPolaSuara(suaraTerpilih);
+
+                    }
+
+                    statusSuara.textContent =
+                        'Pilihan suara: ' +
+                        option.querySelector('.sound-name').textContent;
+
+                } catch (error) {
+
+                    console.error('Gagal memutar suara:', error);
+
+                    statusSuara.textContent =
+                        'Suara tidak dapat diputar.';
+
+                }
+
+            });
+
+        });
+
+
+        // ALARM SUARA DIGITAL
+        function mulaiGeneratedAlarm() {
+
+            if (generatedAlarmInterval) return;
+
+            putarPolaSuara(suaraTerpilih);
+
+            generatedAlarmInterval = setInterval(function () {
+
+                putarPolaSuara(suaraTerpilih);
+
+            }, 2200);
+
+        }
+
+
+        // MEMULAI ALARM
+        async function mulaiAlarm() {
+
+            if (!suaraAktif || alarmSedangBerbunyi) return;
+
+            alarmSedangBerbunyi = true;
+
+            hentikanPreview();
+
+            try {
+
+                if (suaraTerpilih === 'klasik') {
+
+                    await alarmAudio.play();
+
+                } else {
+
+                    mulaiGeneratedAlarm();
+
+                }
+
+                statusSuara.textContent =
+                    'Ada pengingat! Alarm sedang berbunyi.';
+
+            } catch (error) {
+
+                console.error('Gagal memutar suara alarm:', error);
+
+                alarmSedangBerbunyi = false;
+
+                statusSuara.textContent =
+                    'Gagal memutar suara alarm.';
+
+            }
+
+        }
+
+
+        // MEMERIKSA PENGINGAT
+        async function periksaAlarm() {
+
+            if (sedangMemeriksa) return;
+
+            sedangMemeriksa = true;
+
+            try {
+
+                const response = await fetch(
+                    "{{ route('notifications.checkAlarm') }}",
+                    {
+                        cache: 'no-store'
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error('Gagal mengambil data alarm.');
+                }
+
+                const notifications = await response.json();
+
+                if (notifications.length > 0) {
+
+                    await mulaiAlarm();
+
+                } else {
+
+                    if (alarmSedangBerbunyi) {
+                        hentikanAlarm();
+                    }
+
+                    statusSuara.textContent =
+                        'Tidak ada pengingat yang perlu dibunyikan.';
+
+                }
+
+            } catch (error) {
+
+                console.error('Gagal memeriksa alarm:', error);
+
+            } finally {
+
+                sedangMemeriksa = false;
+
+            }
+
+        }
+
+
+        // AKTIFKAN SUARA ALARM
+        tombolSuara.addEventListener('click', async function () {
+
+            if (suaraAktif) return;
+
+            suaraAktif = true;
+
+            tombolSuara.disabled = true;
+            tombolSuara.textContent = 'Suara Alarm Aktif';
+
+            statusSuara.textContent =
+                'Suara alarm berhasil diaktifkan.';
+
+            try {
+
+                const context = dapatkanAudioContext();
+
+                if (context.state === 'suspended') {
+                    await context.resume();
+                }
+
+            } catch (error) {
+
+                console.error(error);
+
+            }
+
+            await periksaAlarm();
+
+            pemeriksaanAlarm = setInterval(function () {
+
+                periksaAlarm();
+
+            }, 3000);
+
+        });
+
+    </script>
 
 </body>
 </html>

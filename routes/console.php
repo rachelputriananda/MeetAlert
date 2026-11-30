@@ -8,5 +8,5 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Jalankan pengecekan pengingat meeting setiap menit
-Schedule::command('meetings:send-reminders')->everyMinute();
+// Jalankan pengecekan pengingat meeting setiap detik
+Schedule::command('meetings:send-reminders')->everySecond();

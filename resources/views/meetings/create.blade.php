@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tambah Pengingat - MeetAlert</title>
 
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
     <style>
         * {
             margin: 0;
@@ -14,87 +16,193 @@
         }
 
         body {
-            background: #f1f5f9;
-            padding: 35px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #541b2b, #873b50, #c45d78);
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
         .container {
-            max-width: 750px;
-            margin: auto;
-            background: white;
-            padding: 30px;
+            width: 100%;
+            max-width: 760px;
+            background: #ffffff;
+            padding: 35px;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(45, 10, 23, .2);
+        }
+
+        .top-icon {
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff0f3;
+            color: #873b50;
+            font-size: 26px;
             border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 18px;
         }
 
         h1 {
-            color: #102b50;
-            margin-bottom: 10px;
+            color: #541b2b;
+            font-size: 27px;
+            margin-bottom: 8px;
         }
 
         .subtitle {
-            color: #64748b;
-            margin-bottom: 25px;
+            color: #927b83;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
         }
 
         .form-group {
             margin-bottom: 18px;
         }
 
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #334155;
+        .full {
+            grid-column: 1 / -1;
         }
 
-        input, textarea, select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #dbe2ea;
-            border-radius: 8px;
-            outline: none;
+        label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: 600;
+            color: #541b2b;
             font-size: 14px;
         }
 
-        input:focus, textarea:focus, select:focus {
-            border-color: #2563eb;
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ead5dc;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+            color: #604b53;
+            background: #fffafb;
+            transition: .2s;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #c45d78;
+            box-shadow: 0 0 0 3px rgba(196, 93, 120, .12);
+            background: white;
         }
 
         textarea {
             resize: vertical;
-            min-height: 100px;
+            min-height: 105px;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 6px;
         }
 
         .button-group {
             display: flex;
-            gap: 10px;
-            margin-top: 25px;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 15px;
+            padding-top: 22px;
+            border-top: 1px solid #f1e5e9;
         }
 
-        button, .back-button {
-            padding: 12px 20px;
+        button,
+        .back-button {
+            padding: 12px 22px;
             border: none;
             border-radius: 8px;
             cursor: pointer;
             text-decoration: none;
             font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            transition: .2s;
         }
 
         button {
-            background: #102b50;
             color: white;
+            background: #873b50;
+        }
+
+        button:hover {
+            background: #541b2b;
         }
 
         .back-button {
-            background: #e2e8f0;
-            color: #334155;
+            color: #873b50;
+            background: #fff0f3;
         }
 
-        .error {
-            color: red;
-            font-size: 13px;
-            margin-top: 5px;
+        .back-button:hover {
+            background: #f5dce3;
+        }
+
+        /* FLATPICKR */
+        .flatpickr-calendar {
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(84, 27, 43, .15);
+        }
+
+        .flatpickr-day.selected,
+        .flatpickr-day.startRange,
+        .flatpickr-day.endRange {
+            background: #873b50;
+            border-color: #873b50;
+        }
+
+        .flatpickr-day.selected:hover {
+            background: #541b2b;
+            border-color: #541b2b;
+        }
+
+        .flatpickr-time input:hover,
+        .flatpickr-time .flatpickr-am-pm:hover {
+            background: #fff0f3;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 12px;
+                align-items: flex-start;
+            }
+
+            .container {
+                padding: 25px 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+
+            .button-group {
+                flex-direction: column-reverse;
+            }
+
+            button,
+            .back-button {
+                width: 100%;
+            }
         }
     </style>
 </head>
@@ -103,104 +211,160 @@
 
 <div class="container">
 
+    <div class="top-icon">📅</div>
+
     <h1>Tambah Pengingat</h1>
+
     <p class="subtitle">
-        Buat catatan pengingat untuk kegiatanmu.
+        Atur jadwal kegiatanmu agar tidak ada agenda yang terlewat.
     </p>
 
     <form method="POST" action="{{ route('meetings.store') }}">
         @csrf
 
-        <div class="form-group">
-            <label>Judul Pengingat</label>
-            <input type="text" name="title"
-                value="{{ old('title') }}"
-                placeholder="Contoh: Mengumpulkan tugas"
-                required>
-            @error('title')
-                <p class="error">{{ $message }}</p>
-            @enderror
-        </div>
+        <div class="form-grid">
 
-        <div class="form-group">
-            <label>Catatan</label>
-            <textarea name="agenda"
-                placeholder="Tuliskan keterangan pengingat">{{ old('agenda') }}</textarea>
-            @error('agenda')
-                <p class="error">{{ $message }}</p>
-            @enderror
-        </div>
+            <div class="form-group full">
+                <label>Judul Pengingat</label>
 
-        <div class="form-group">
-            <label>Tanggal</label>
-            <input type="date" name="meeting_date"
-                value="{{ old('meeting_date') }}" required>
-            @error('meeting_date')
-                <p class="error">{{ $message }}</p>
-            @enderror
-        </div>
+                <input
+                    type="text"
+                    name="title"
+                    value="{{ old('title') }}"
+                    placeholder="Contoh: Mengumpulkan tugas"
+                    required
+                >
 
-        <div class="form-group">
-            <label>Jam</label>
-            <input type="time" name="start_time"
-                value="{{ old('start_time') }}" required>
-            @error('start_time')
-                <p class="error">{{ $message }}</p>
-            @enderror
-        </div>
+                @error('title')
+                    <p class="error">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <div class="form-group">
-            <label>Pengulangan</label>
-            <select name="repeat_type" required>
-                <option value="sekali" {{ old('repeat_type', 'sekali') == 'sekali' ? 'selected' : '' }}>
-                    Sekali
-                </option>
-                <option value="harian" {{ old('repeat_type') == 'harian' ? 'selected' : '' }}>
-                    Harian
-                </option>
-                <option value="mingguan" {{ old('repeat_type') == 'mingguan' ? 'selected' : '' }}>
-                    Mingguan
-                </option>
-            </select>
-            @error('repeat_type')
-                <p class="error">{{ $message }}</p>
-            @enderror
-        </div>
+            <div class="form-group full">
+                <label>Catatan</label>
 
-        <div class="form-group">
-            <label>Waktu Pengingat</label>
-            <select name="reminder_before_minutes" required>
-                <option value="0" {{ old('reminder_before_minutes', '0') == '0' ? 'selected' : '' }}>
-                    Tepat waktu
-                </option>
-                <option value="10" {{ old('reminder_before_minutes') == '10' ? 'selected' : '' }}>
-                    10 menit sebelum
-                </option>
-                <option value="60" {{ old('reminder_before_minutes') == '60' ? 'selected' : '' }}>
-                    1 jam sebelum
-                </option>
-                <option value="1440" {{ old('reminder_before_minutes') == '1440' ? 'selected' : '' }}>
-                    1 hari sebelum
-                </option>
-                <option value="2880" {{ old('reminder_before_minutes') == '2880' ? 'selected' : '' }}>
-                    2 hari sebelum
-                </option>
-            </select>
-            @error('reminder_before_minutes')
-                <p class="error">{{ $message }}</p>
-            @enderror
+                <textarea
+                    name="agenda"
+                    placeholder="Tuliskan keterangan pengingat"
+                >{{ old('agenda') }}</textarea>
+
+                @error('agenda')
+                    <p class="error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label>Tanggal</label>
+
+                <input
+                    type="date"
+                    name="meeting_date"
+                    value="{{ old('meeting_date') }}"
+                    required
+                >
+
+                @error('meeting_date')
+                    <p class="error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label>Jam</label>
+
+                <input
+                    type="text"
+                    name="start_time"
+                    value="{{ old('start_time') }}"
+                    placeholder="Pilih jam (24 jam)"
+                    required
+                >
+
+                @error('start_time')
+                    <p class="error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label>Pengulangan</label>
+
+                <select name="repeat_type" required>
+                    <option value="sekali" {{ old('repeat_type', 'sekali') == 'sekali' ? 'selected' : '' }}>
+                        Sekali
+                    </option>
+
+                    <option value="harian" {{ old('repeat_type') == 'harian' ? 'selected' : '' }}>
+                        Harian
+                    </option>
+
+                    <option value="mingguan" {{ old('repeat_type') == 'mingguan' ? 'selected' : '' }}>
+                        Mingguan
+                    </option>
+                </select>
+
+                @error('repeat_type')
+                    <p class="error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label>Waktu Pengingat</label>
+
+                <select name="reminder_before_minutes" required>
+                    <option value="0" {{ old('reminder_before_minutes', '0') == '0' ? 'selected' : '' }}>
+                        Tepat waktu
+                    </option>
+
+                    <option value="10" {{ old('reminder_before_minutes') == '10' ? 'selected' : '' }}>
+                        10 menit sebelum
+                    </option>
+
+                    <option value="60" {{ old('reminder_before_minutes') == '60' ? 'selected' : '' }}>
+                        1 jam sebelum
+                    </option>
+
+                    <option value="1440" {{ old('reminder_before_minutes') == '1440' ? 'selected' : '' }}>
+                        1 hari sebelum
+                    </option>
+
+                    <option value="2880" {{ old('reminder_before_minutes') == '2880' ? 'selected' : '' }}>
+                        2 hari sebelum
+                    </option>
+                </select>
+
+                @error('reminder_before_minutes')
+                    <p class="error">{{ $message }}</p>
+                @enderror
+            </div>
+
         </div>
 
         <div class="button-group">
-            <button type="submit">Simpan Pengingat</button>
+
             <a href="{{ route('meetings.index') }}" class="back-button">
                 Kembali
             </a>
+
+            <button type="submit">
+                Simpan Pengingat
+            </button>
+
         </div>
 
     </form>
 
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+    flatpickr('input[name="start_time"]', {
+        enableTime: true,
+        noCalendar: true,
+        dateFormat: "H:i",
+        time_24hr: true,
+        allowInput: true
+    });
+</script>
 
 </body>
 </html>
