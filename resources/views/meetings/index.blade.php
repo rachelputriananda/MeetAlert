@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>To-Do - MeetAlert</title>
+    <title>Daftar Kegiatan - MeetAlert</title>
 
     <style>
         * {
@@ -132,13 +132,8 @@
             font-size: 13px;
         }
 
-        /* FILTER PILL */
+        /* FILTER */
         .filter-card {
-            background: transparent;
-            padding: 0;
-            border: none;
-            box-shadow: none;
-            border-radius: 0;
             margin-bottom: 25px;
         }
 
@@ -174,7 +169,7 @@
             border-color: #873b50;
         }
 
-        /* JUDUL DAFTAR */
+        /* JUDUL */
         .agenda-heading {
             display: flex;
             justify-content: space-between;
@@ -192,7 +187,7 @@
             font-size: 12px;
         }
 
-        /* CARD AGENDA */
+        /* KARTU AGENDA */
         .agenda-list {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -261,7 +256,7 @@
             color: #247442;
         }
 
-        /* INFORMASI AGENDA */
+        /* INFORMASI */
         .agenda-info {
             display: flex;
             flex-direction: column;
@@ -300,7 +295,7 @@
             overflow-wrap: anywhere;
         }
 
-        /* TOMBOL AKSI IKON */
+        /* AKSI */
         .agenda-actions {
             display: flex;
             align-items: center;
@@ -347,7 +342,7 @@
             display: inline-flex;
         }
 
-        /* MODAL DETAIL */
+        /* MODAL */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -380,7 +375,6 @@
                 opacity: 0;
                 transform: translateY(10px);
             }
-
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -529,7 +523,7 @@
             transform: translateY(-2px);
         }
 
-        /* TABLET */
+        /* RESPONSIVE */
         @media (max-width: 900px) {
             .top-header {
                 padding: 0 20px;
@@ -549,7 +543,6 @@
             }
         }
 
-        /* HP */
         @media (max-width: 600px) {
             .top-header {
                 height: 60px;
@@ -639,12 +632,9 @@
 
     <!-- HEADER -->
     <header class="top-header">
-
         <div class="logo">MeetAlert</div>
 
-        <!-- PENGATURAN -->
         <div class="settings-wrapper">
-
             <button type="button"
                     class="settings-btn"
                     id="settingsButton"
@@ -665,69 +655,47 @@
 
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit">
-                        Keluar Akun
-                    </button>
+                    <button type="submit">Keluar Akun</button>
                 </form>
 
             </div>
-
         </div>
-
     </header>
 
     <!-- MAIN -->
     <main class="main">
 
-        <!-- PESAN -->
         @if(session('success'))
-            <div class="success">
-                {{ session('success') }}
-            </div>
+            <div class="success">{{ session('success') }}</div>
         @endif
 
         @if(session('error'))
-            <div class="error">
-                {{ session('error') }}
-            </div>
+            <div class="error">{{ session('error') }}</div>
         @endif
 
-        <!-- FILTER KATEGORI -->
+        <!-- FILTER -->
         <div class="filter-card">
-
             <div class="filter-list">
 
-                <button type="button"
-                        class="filter-btn active"
-                        data-filter="all">
-                    Semua
-                </button>
+                <button type="button" class="filter-btn active"
+                        data-filter="all">Semua</button>
 
-                <button type="button"
-                        class="filter-btn"
-                        data-filter="today">
-                    Hari Ini
-                </button>
+                <button type="button" class="filter-btn"
+                        data-filter="today">Hari Ini</button>
 
-                <button type="button"
-                        class="filter-btn"
-                        data-filter="7days">
-                    7 Hari
-                </button>
+                <button type="button" class="filter-btn"
+                        data-filter="7days">7 Hari</button>
 
             </div>
-
         </div>
 
-        <!-- DAFTAR AGENDA -->
+        <!-- DAFTAR KEGIATAN -->
         <div class="agenda-heading">
-
-            <h3>Daftar Agenda</h3>
+            <h3>Daftar Kegiatan</h3>
 
             <span class="agenda-total" id="agenda-total">
-                {{ $meetings->count() }} agenda
+                {{ $meetings->count() }} kegiatan
             </span>
-
         </div>
 
         <div class="agenda-list" id="agenda-list">
@@ -750,39 +718,21 @@
                         </div>
 
                         @if($meeting->display_status === 'completed')
-
-                            <span class="status status-completed">
-                                Selesai
-                            </span>
-
+                            <span class="status status-completed">Selesai</span>
                         @elseif($meeting->display_status === 'overdue')
-
-                            <span class="status status-overdue">
-                                Terlambat
-                            </span>
-
+                            <span class="status status-overdue">Terlambat</span>
                         @elseif($meeting->display_status === 'today')
-
-                            <span class="status status-today">
-                                Hari Ini
-                            </span>
-
+                            <span class="status status-today">Hari Ini</span>
                         @else
-
-                            <span class="status status-progress">
-                                Sedang Berlangsung
-                            </span>
-
+                            <span class="status status-progress">Sedang Berlangsung</span>
                         @endif
 
                     </div>
 
-                    <!-- INFORMASI AGENDA -->
                     <div class="agenda-info">
 
                         <div class="info-row">
                             <span class="info-icon">▣</span>
-
                             <span class="info-text">
                                 {{ \Carbon\Carbon::parse($meeting->meeting_date)->format('d M Y') }}
                             </span>
@@ -790,7 +740,6 @@
 
                         <div class="info-row">
                             <span class="info-icon">◷</span>
-
                             <span class="info-text">
                                 {{ \Carbon\Carbon::parse($meeting->start_time)->format('H:i') }} WIB
                             </span>
@@ -798,63 +747,41 @@
 
                         <div class="info-row">
                             <span class="info-icon">↻</span>
-
                             <span class="info-text">
                                 @switch($meeting->repeat_type)
-                                    @case('sekali')
-                                        Sekali
-                                        @break
-                                    @case('harian')
-                                        Harian
-                                        @break
-                                    @case('mingguan')
-                                        Mingguan
-                                        @break
-                                    @default
-                                        -
+                                    @case('sekali') Sekali @break
+                                    @case('harian') Harian @break
+                                    @case('mingguan') Mingguan @break
+                                    @default -
                                 @endswitch
                             </span>
                         </div>
 
                         <div class="info-row">
                             <span class="info-icon">♧</span>
-
                             <span class="info-text">
                                 @switch((int) $meeting->reminder_before_minutes)
-                                    @case(0)
-                                        Pengingat tepat waktu
-                                        @break
-                                    @case(10)
-                                        10 menit sebelum
-                                        @break
-                                    @case(60)
-                                        1 jam sebelum
-                                        @break
-                                    @case(1440)
-                                        1 hari sebelum
-                                        @break
-                                    @case(2880)
-                                        2 hari sebelum
-                                        @break
-                                    @default
-                                        -
+                                    @case(0) Pengingat tepat waktu @break
+                                    @case(10) 10 menit sebelum @break
+                                    @case(60) 1 jam sebelum @break
+                                    @case(1440) 1 hari sebelum @break
+                                    @case(2880) 2 hari sebelum @break
+                                    @default -
                                 @endswitch
                             </span>
                         </div>
 
                     </div>
 
-                    <!-- CATATAN -->
                     @if($meeting->agenda)
                         <div class="agenda-note">
                             {{ $meeting->agenda }}
                         </div>
                     @endif
 
-                    <!-- TOMBOL AKSI IKON -->
+                    <!-- TOMBOL AKSI -->
                     <div class="agenda-actions">
 
-                        <!-- EDIT -->
                         <a href="{{ route('meetings.edit', $meeting->id) }}"
                            class="action-btn edit-btn"
                            title="Edit"
@@ -863,13 +790,12 @@
                             ✎
                         </a>
 
-                        <!-- TANDAI SELESAI -->
                         @if($meeting->display_status !== 'completed')
 
                             <form action="{{ route('meetings.complete', $meeting->id) }}"
                                   method="POST"
                                   class="action-form"
-                                  onsubmit="event.stopPropagation(); return confirm('Tandai agenda ini sebagai selesai?')"
+                                  onsubmit="event.stopPropagation(); return confirm('Tandai kegiatan ini sebagai selesai?')"
                                   onclick="event.stopPropagation()">
 
                                 @csrf
@@ -885,11 +811,10 @@
 
                         @endif
 
-                        <!-- HAPUS -->
                         <form action="{{ route('meetings.destroy', $meeting->id) }}"
                               method="POST"
                               class="action-form"
-                              onsubmit="event.stopPropagation(); return confirm('Yakin ingin menghapus agenda ini?')"
+                              onsubmit="event.stopPropagation(); return confirm('Yakin ingin menghapus kegiatan ini?')"
                               onclick="event.stopPropagation()">
 
                             @csrf
@@ -912,36 +837,32 @@
 
                 <div class="empty" id="empty-all">
                     <div class="empty-icon">▣</div>
-                    Belum ada agenda.<br>
-                    Silakan tambahkan agenda baru.
+                    Belum ada kegiatan.<br>
+                    Silakan tambahkan kegiatan baru.
                 </div>
 
             @endforelse
 
             <div class="empty" id="empty-filter" style="display:none;">
                 <div class="empty-icon">▣</div>
-                Tidak ada agenda pada kategori ini.
+                Tidak ada kegiatan pada kategori ini.
             </div>
 
         </div>
 
     </main>
 
-    <!-- MODAL DETAIL REMINDER -->
+    <!-- MODAL DETAIL -->
     <div class="modal-overlay" id="detailModal">
 
         <div class="modal-content">
 
             <div class="modal-header">
-
-                <h3>Detail Reminder</h3>
+                <h3>Detail Kegiatan</h3>
 
                 <button type="button"
                         class="modal-close"
-                        id="closeModal">
-                    ×
-                </button>
-
+                        id="closeModal">×</button>
             </div>
 
             <div class="modal-title" id="modalTitle"></div>
@@ -974,14 +895,13 @@
                 </div>
 
                 <div>
-                    <strong style="color:#541b2b; font-size:13px;">
-                        Catatan Agenda
+                    <strong style="color:#541b2b;font-size:13px;">
+                        Catatan Kegiatan
                     </strong>
 
                     <div class="modal-note"
                          id="modalNote"
-                         style="margin-top:8px;">
-                    </div>
+                         style="margin-top:8px;"></div>
                 </div>
 
             </div>
@@ -995,22 +915,21 @@
 
         <div class="navigation-buttons">
 
-            <a href="{{ route('dashboard') }}"
-               class="nav-btn">
+            <a href="{{ route('dashboard') }}" class="nav-btn">
                 ▦ Kalender
             </a>
 
             <a href="{{ route('meetings.index') }}"
                class="nav-btn active">
-                ☷ To-Do
+                ☷ Daftar Kegiatan
             </a>
 
         </div>
 
         <a href="{{ route('meetings.create') }}"
            class="add-btn"
-           title="Tambah agenda"
-           aria-label="Tambah agenda">
+           title="Tambah kegiatan"
+           aria-label="Tambah kegiatan">
             +
         </a>
 
@@ -1018,7 +937,7 @@
 
     <script>
 
-        // DATA FILTER
+        // FILTER KEGIATAN
         const filterButtons = document.querySelectorAll('.filter-btn');
         const agendaCards = document.querySelectorAll('.agenda-card');
 
@@ -1026,7 +945,6 @@
         const emptyFilter = document.getElementById('empty-filter');
         const emptyAll = document.getElementById('empty-all');
 
-        // FILTER AGENDA
         function filterAgenda(filter) {
 
             let jumlahTampil = 0;
@@ -1057,49 +975,37 @@
 
                 if (filter === 'all') {
                     tampil = true;
-                }
-
-                else if (filter === 'today') {
+                } else if (filter === 'today') {
                     tampil = selisihHari === 0;
-                }
-
-                else if (filter === '7days') {
+                } else if (filter === '7days') {
                     tampil = selisihHari >= 0 && selisihHari < 7;
                 }
 
                 card.style.display = tampil ? '' : 'none';
 
-                if (tampil) {
-                    jumlahTampil++;
-                }
+                if (tampil) jumlahTampil++;
 
             });
 
-            totalText.textContent = jumlahTampil + ' agenda';
+            totalText.textContent = jumlahTampil + ' kegiatan';
 
             if (emptyFilter) {
                 emptyFilter.style.display =
                     jumlahTampil === 0 && agendaCards.length > 0
-                        ? 'block'
-                        : 'none';
+                        ? 'block' : 'none';
             }
 
             if (emptyAll) {
                 emptyAll.style.display =
-                    agendaCards.length === 0
-                        ? 'block'
-                        : 'none';
+                    agendaCards.length === 0 ? 'block' : 'none';
             }
         }
 
-        // KLIK FILTER
         filterButtons.forEach(button => {
 
             button.addEventListener('click', function() {
 
-                filterButtons.forEach(btn => {
-                    btn.classList.remove('active');
-                });
+                filterButtons.forEach(btn => btn.classList.remove('active'));
 
                 this.classList.add('active');
 
@@ -1109,7 +1015,7 @@
 
         });
 
-        // MODAL DETAIL REMINDER
+        // MODAL DETAIL
         const detailModal = document.getElementById('detailModal');
         const closeModal = document.getElementById('closeModal');
 
@@ -1167,19 +1073,16 @@
                 pengingat[card.dataset.reminder] || '-';
 
             document.getElementById('modalNote').textContent =
-                card.dataset.agenda || 'Tidak ada catatan agenda.';
+                card.dataset.agenda || 'Tidak ada catatan kegiatan.';
 
             detailModal.classList.add('show');
         }
 
-        // KLIK CARD UNTUK MEMBUKA MODAL
         agendaCards.forEach(card => {
 
             card.addEventListener('click', function(event) {
 
-                if (event.target.closest('.agenda-actions')) {
-                    return;
-                }
+                if (event.target.closest('.agenda-actions')) return;
 
                 bukaModal(this);
 
@@ -1187,7 +1090,6 @@
 
         });
 
-        // TUTUP MODAL
         closeModal.addEventListener('click', function() {
             detailModal.classList.remove('show');
         });
@@ -1200,7 +1102,6 @@
 
         });
 
-        // TUTUP MODAL DENGAN ESCAPE
         document.addEventListener('keydown', function(event) {
 
             if (event.key === 'Escape') {
@@ -1210,11 +1111,8 @@
         });
 
         // MENU PENGATURAN
-        const settingsButton =
-            document.getElementById('settingsButton');
-
-        const settingsMenu =
-            document.getElementById('settingsMenu');
+        const settingsButton = document.getElementById('settingsButton');
+        const settingsMenu = document.getElementById('settingsMenu');
 
         settingsButton.addEventListener('click', function(event) {
             event.stopPropagation();

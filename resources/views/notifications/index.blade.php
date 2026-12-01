@@ -228,6 +228,7 @@
             margin-top: 10px;
             color: #927b83;
             font-size: 13px;
+            line-height: 1.5;
         }
 
         .card {
@@ -448,6 +449,7 @@
     <header class="top-header">
 
         <div class="header-left">
+
             <a href="{{ route('dashboard') }}"
                class="btn-kembali"
                title="Kembali"
@@ -458,10 +460,15 @@
             <h1 class="header-title">
                 Notifikasi & Suara Alarm
             </h1>
+
         </div>
 
         <div class="menu-settings">
-            <button type="button" class="btn-menu" id="btnMenu">
+
+            <button type="button"
+                    class="btn-menu"
+                    id="btnMenu"
+                    aria-label="Buka menu">
                 ⋮
             </button>
 
@@ -471,23 +478,17 @@
                     Notifikasi & Suara Alarm
                 </a>
 
-                <a href="{{ route('meetings.index') }}">
-                    To-Do
-                </a>
-
-                <a href="{{ route('dashboard') }}">
-                    Kalender
-                </a>
-
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit">Keluar Akun</button>
                 </form>
 
             </div>
+
         </div>
 
     </header>
+
 
     <!-- KONTEN UTAMA -->
     <main class="main">
@@ -535,6 +536,7 @@
 
         </div>
 
+
         <!-- DAFTAR NOTIFIKASI -->
         <div class="card">
 
@@ -581,14 +583,16 @@
 
                         <div class="actions">
 
-                            <form action="{{ route('notifications.matikan', $notification->id) }}" method="POST">
+                            <form action="{{ route('notifications.matikan', $notification->id) }}"
+                                  method="POST">
                                 @csrf
                                 <button type="submit" class="btn-matikan">
                                     Matikan
                                 </button>
                             </form>
 
-                            <form action="{{ route('notifications.tunda', $notification->id) }}" method="POST">
+                            <form action="{{ route('notifications.tunda', $notification->id) }}"
+                                  method="POST">
                                 @csrf
                                 <button type="submit" class="btn-tunda">
                                     Tunda 5 Menit
@@ -614,13 +618,24 @@
 
     </main>
 
+
     <!-- AUDIO -->
-    <audio id="alarmAudio" src="{{ asset('alarm2.mp3') }}" preload="auto" loop></audio>
-    <audio id="previewAudio" src="{{ asset('alarm2.mp3') }}" preload="auto"></audio>
+    <audio id="alarmAudio"
+           src="{{ asset('alarm2.mp3') }}"
+           preload="auto"
+           loop></audio>
+
+    <audio id="previewAudio"
+           src="{{ asset('alarm2.mp3') }}"
+           preload="auto"></audio>
+
 
     <script>
 
+        // =====================================
         // MENU TITIK TIGA
+        // =====================================
+
         const btnMenu = document.getElementById('btnMenu');
         const dropdownMenu = document.getElementById('dropdownMenu');
 
@@ -630,15 +645,26 @@
         });
 
         document.addEventListener('click', function (event) {
-            if (!dropdownMenu.contains(event.target) && event.target !== btnMenu) {
+
+            if (
+                !dropdownMenu.contains(event.target) &&
+                !btnMenu.contains(event.target)
+            ) {
                 dropdownMenu.classList.remove('show');
             }
+
         });
 
 
+        // =====================================
         // PENGATURAN SUARA
+        // =====================================
+
         let pemeriksaanAlarm = null;
-        let suaraAktif = false;
+
+        let suaraAktif =
+            localStorage.getItem('meetAlertSoundEnabled') === 'true';
+
         let alarmSedangBerbunyi = false;
         let generatedAlarmInterval = null;
         let audioContext = null;
@@ -646,6 +672,7 @@
 
         const tombolSuara = document.getElementById('aktifkanSuara');
         const statusSuara = document.getElementById('statusSuara');
+
         const alarmAudio = document.getElementById('alarmAudio');
         const previewAudio = document.getElementById('previewAudio');
 
@@ -655,7 +682,10 @@
             localStorage.getItem('meetAlertSoundChoice') || 'klasik';
 
 
+        // =====================================
         // MEMPERBARUI PILIHAN SUARA
+        // =====================================
+
         function perbaruiPilihan() {
 
             pilihanSuara.forEach(function (option) {
@@ -663,21 +693,56 @@
                 const radio = option.querySelector('input');
 
                 if (radio.value === suaraTerpilih) {
+
                     radio.checked = true;
                     option.classList.add('selected');
+
                 } else {
+
                     radio.checked = false;
                     option.classList.remove('selected');
+
                 }
 
             });
 
         }
 
+
+        // =====================================
+        // MEMPERBARUI STATUS AKTIVASI
+        // =====================================
+
+        function perbaruiStatusAktivasi() {
+
+            if (suaraAktif) {
+
+                tombolSuara.textContent = 'Suara Alarm Aktif';
+
+                statusSuara.textContent =
+                    'Pengaturan suara sudah tersimpan di perangkat ini.';
+
+            } else {
+
+                tombolSuara.textContent = 'Aktifkan Suara Alarm';
+
+                statusSuara.textContent =
+                    'Suara alarm belum diaktifkan.';
+
+            }
+
+            tombolSuara.disabled = false;
+
+        }
+
         perbaruiPilihan();
+        perbaruiStatusAktivasi();
 
 
+        // =====================================
         // MENGHENTIKAN PREVIEW
+        // =====================================
+
         function hentikanPreview() {
 
             previewAudio.pause();
@@ -686,7 +751,10 @@
         }
 
 
+        // =====================================
         // MENGHENTIKAN ALARM
+        // =====================================
+
         function hentikanAlarm() {
 
             alarmSedangBerbunyi = false;
@@ -695,14 +763,19 @@
             alarmAudio.currentTime = 0;
 
             if (generatedAlarmInterval) {
+
                 clearInterval(generatedAlarmInterval);
                 generatedAlarmInterval = null;
+
             }
 
         }
 
 
+        // =====================================
         // AUDIO CONTEXT
+        // =====================================
+
         function dapatkanAudioContext() {
 
             if (!audioContext) {
@@ -711,15 +784,15 @@
                     window.AudioContext || window.webkitAudioContext;
 
                 if (!AudioContextClass) {
-                    throw new Error('Browser tidak mendukung Web Audio API.');
+
+                    throw new Error(
+                        'Browser tidak mendukung Web Audio API.'
+                    );
+
                 }
 
                 audioContext = new AudioContextClass();
 
-            }
-
-            if (audioContext.state === 'suspended') {
-                audioContext.resume();
             }
 
             return audioContext;
@@ -727,10 +800,23 @@
         }
 
 
+        // =====================================
         // MEMBUAT NADA SUARA
-        function bunyikanNada(frekuensi, waktu, durasi, jenis, volume) {
+        // =====================================
+
+        function bunyikanNada(
+            frekuensi,
+            waktu,
+            durasi,
+            jenis,
+            volume
+        ) {
 
             const context = dapatkanAudioContext();
+
+            if (context.state !== 'running') {
+                context.resume();
+            }
 
             const oscillator = context.createOscillator();
             const gain = context.createGain();
@@ -738,7 +824,11 @@
             const mulai = context.currentTime + waktu;
 
             oscillator.type = jenis;
-            oscillator.frequency.setValueAtTime(frekuensi, mulai);
+
+            oscillator.frequency.setValueAtTime(
+                frekuensi,
+                mulai
+            );
 
             gain.gain.setValueAtTime(0.001, mulai);
 
@@ -761,7 +851,10 @@
         }
 
 
+        // =====================================
         // POLA SUARA
+        // =====================================
+
         function putarPolaSuara(jenis) {
 
             if (jenis === 'denting') {
@@ -790,7 +883,10 @@
         }
 
 
+        // =====================================
         // PILIH SUARA DAN LANGSUNG PUTAR
+        // =====================================
+
         pilihanSuara.forEach(function (option) {
 
             option.addEventListener('click', async function () {
@@ -812,6 +908,7 @@
                     if (suaraTerpilih === 'klasik') {
 
                         previewAudio.currentTime = 0;
+
                         await previewAudio.play();
 
                     } else {
@@ -829,7 +926,7 @@
                     console.error('Gagal memutar suara:', error);
 
                     statusSuara.textContent =
-                        'Suara tidak dapat diputar.';
+                        'Browser belum mengizinkan pemutaran suara.';
 
                 }
 
@@ -838,7 +935,10 @@
         });
 
 
+        // =====================================
         // ALARM SUARA DIGITAL
+        // =====================================
+
         function mulaiGeneratedAlarm() {
 
             if (generatedAlarmInterval) return;
@@ -854,7 +954,10 @@
         }
 
 
+        // =====================================
         // MEMULAI ALARM
+        // =====================================
+
         async function mulaiAlarm() {
 
             if (!suaraAktif || alarmSedangBerbunyi) return;
@@ -880,22 +983,25 @@
 
             } catch (error) {
 
-                console.error('Gagal memutar suara alarm:', error);
+                console.error('Gagal memutar alarm:', error);
 
                 alarmSedangBerbunyi = false;
 
                 statusSuara.textContent =
-                    'Gagal memutar suara alarm.';
+                    'Browser membatasi pemutaran suara. Tekan Aktifkan Suara Alarm untuk mengaktifkan kembali.';
 
             }
 
         }
 
 
+        // =====================================
         // MEMERIKSA PENGINGAT
+        // =====================================
+
         async function periksaAlarm() {
 
-            if (sedangMemeriksa) return;
+            if (sedangMemeriksa || !suaraAktif) return;
 
             sedangMemeriksa = true;
 
@@ -904,12 +1010,21 @@
                 const response = await fetch(
                     "{{ route('notifications.checkAlarm') }}",
                     {
-                        cache: 'no-store'
+                        method: 'GET',
+                        cache: 'no-store',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Accept': 'application/json'
+                        }
                     }
                 );
 
                 if (!response.ok) {
-                    throw new Error('Gagal mengambil data alarm.');
+
+                    throw new Error(
+                        'Gagal mengambil data alarm.'
+                    );
+
                 }
 
                 const notifications = await response.json();
@@ -925,13 +1040,16 @@
                     }
 
                     statusSuara.textContent =
-                        'Tidak ada pengingat yang perlu dibunyikan.';
+                        'Suara alarm aktif. Belum ada pengingat yang perlu dibunyikan.';
 
                 }
 
             } catch (error) {
 
-                console.error('Gagal memeriksa alarm:', error);
+                console.error(
+                    'Gagal memeriksa alarm:',
+                    error
+                );
 
             } finally {
 
@@ -946,13 +1064,16 @@
         // PUSH NOTIFICATION MEETALERT
         // =====================================
 
-        const vapidPublicKey = @json(config('webpush.vapid.public_key'));
+        const vapidPublicKey =
+            @json(config('webpush.vapid.public_key'));
 
 
         // MENGUBAH VAPID PUBLIC KEY
         function ubahVapidKey(base64String) {
 
-            const padding = '='.repeat((4 - base64String.length % 4) % 4);
+            const padding = '='.repeat(
+                (4 - base64String.length % 4) % 4
+            );
 
             const base64 = (base64String + padding)
                 .replace(/-/g, '+')
@@ -967,7 +1088,10 @@
         }
 
 
-        // MENGAKTIFKAN PUSH NOTIFICATION
+        // =====================================
+        // AKTIFKAN PUSH NOTIFICATION
+        // =====================================
+
         async function aktifkanPushNotification() {
 
             try {
@@ -976,103 +1100,98 @@
                     !('serviceWorker' in navigator) ||
                     !('PushManager' in window)
                 ) {
-                    return 'HP atau browser belum mendukung push notification.';
+
+                    return 'Browser belum mendukung push notification.';
+
                 }
 
                 if (!('Notification' in window)) {
+
                     return 'Browser tidak mendukung notifikasi.';
+
                 }
 
                 if (!vapidPublicKey) {
+
                     return 'VAPID Public Key belum terbaca.';
+
                 }
 
-                const izin = await Notification.requestPermission();
+                let izin = Notification.permission;
+
+                if (izin === 'default') {
+
+                    izin = await Notification.requestPermission();
+
+                }
 
                 if (izin !== 'granted') {
+
                     return 'Izin notifikasi belum diberikan.';
+
                 }
 
-                // Daftarkan service worker yang benar.
+                // Daftarkan service worker.
                 const registration =
-                    await navigator.serviceWorker.register('/service-worker.js');
+                    await navigator.serviceWorker.register(
+                        '/service-worker.js'
+                    );
 
                 await navigator.serviceWorker.ready;
 
-                // Ambil langganan lama.
+                // Ambil subscription yang sudah ada.
                 let subscription =
                     await registration.pushManager.getSubscription();
 
-                // Hapus langganan lama agar tidak memakai VAPID Public Key lama.
-                if (subscription) {
+                // Buat subscription hanya jika belum tersedia.
+                if (!subscription) {
 
-                    const endpointLama = subscription.endpoint;
+                    subscription =
+                        await registration.pushManager.subscribe({
 
-                    try {
+                            userVisibleOnly: true,
 
-                        await fetch(
-                            "{{ route('push-subscriptions.destroy') }}",
-                            {
-                                method: 'DELETE',
+                            applicationServerKey:
+                                ubahVapidKey(vapidPublicKey)
 
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'Accept': 'application/json',
-                                    'X-CSRF-TOKEN':
-                                        document.querySelector(
-                                            'meta[name="csrf-token"]'
-                                        ).content
-                                },
-
-                                body: JSON.stringify({
-                                    endpoint: endpointLama
-                                })
-                            }
-                        );
-
-                    } catch (error) {
-
-                        console.warn(
-                            'Penghapusan langganan lama gagal:',
-                            error
-                        );
-
-                    }
-
-                    await subscription.unsubscribe();
+                        });
 
                 }
 
-                // Buat langganan baru menggunakan VAPID Public Key terbaru.
-                subscription =
-                    await registration.pushManager.subscribe({
-                        userVisibleOnly: true,
-                        applicationServerKey: ubahVapidKey(vapidPublicKey)
-                    });
-
-                // Simpan langganan baru ke database.
+                // Simpan subscription ke database.
                 const response = await fetch(
                     "{{ route('push-subscriptions.store') }}",
                     {
+
                         method: 'POST',
 
+                        credentials: 'same-origin',
+
                         headers: {
+
                             'Content-Type': 'application/json',
                             'Accept': 'application/json',
+
                             'X-CSRF-TOKEN':
                                 document.querySelector(
                                     'meta[name="csrf-token"]'
                                 ).content
+
                         },
 
-                        body: JSON.stringify(subscription.toJSON())
+                        body: JSON.stringify(
+                            subscription.toJSON()
+                        )
+
                     }
                 );
 
                 if (!response.ok) {
+
                     throw new Error(
                         'Gagal menyimpan langganan notifikasi.'
                     );
+
                 }
 
                 return 'Notifikasi HP berhasil diaktifkan.';
@@ -1092,37 +1211,18 @@
 
 
         // =====================================
-        // AKTIFKAN SUARA DAN NOTIFIKASI
+        // MEMULAI PEMERIKSAAN ALARM
         // =====================================
 
-        tombolSuara.addEventListener('click', async function () {
+        function mulaiPemeriksaanAlarm() {
 
-            if (suaraAktif) return;
+            if (pemeriksaanAlarm) {
 
-            suaraAktif = true;
-
-            tombolSuara.disabled = true;
-            tombolSuara.textContent = 'Suara Alarm Aktif';
-
-            statusSuara.textContent =
-                'Mengaktifkan suara dan notifikasi...';
-
-            try {
-
-                const context = dapatkanAudioContext();
-
-                if (context.state === 'suspended') {
-                    await context.resume();
-                }
-
-            } catch (error) {
-
-                console.error(error);
+                clearInterval(pemeriksaanAlarm);
 
             }
 
-            // Mengaktifkan pemeriksaan alarm yang sudah ada.
-            await periksaAlarm();
+            periksaAlarm();
 
             pemeriksaanAlarm = setInterval(function () {
 
@@ -1130,13 +1230,81 @@
 
             }, 3000);
 
-            // Mengaktifkan push notification HP.
-            const hasilPush = await aktifkanPushNotification();
+        }
+
+
+        // =====================================
+        // AKTIFKAN SUARA DAN NOTIFIKASI
+        // =====================================
+
+        tombolSuara.addEventListener('click', async function () {
+
+            tombolSuara.disabled = true;
 
             statusSuara.textContent =
-                'Suara alarm aktif. ' + hasilPush;
+                'Mengaktifkan suara dan notifikasi...';
+
+            try {
+
+                // Aktifkan audio melalui interaksi pengguna.
+                const context = dapatkanAudioContext();
+
+                if (context.state !== 'running') {
+
+                    await context.resume();
+
+                }
+
+                // Simpan status aktivasi.
+                suaraAktif = true;
+
+                localStorage.setItem(
+                    'meetAlertSoundEnabled',
+                    'true'
+                );
+
+                perbaruiStatusAktivasi();
+
+                // Mulai pemeriksaan alarm.
+                mulaiPemeriksaanAlarm();
+
+                // Aktifkan push notification HP.
+                const hasilPush =
+                    await aktifkanPushNotification();
+
+                statusSuara.textContent =
+                    'Preferensi suara tersimpan. ' + hasilPush;
+
+            } catch (error) {
+
+                console.error(
+                    'Aktivasi gagal:',
+                    error
+                );
+
+                statusSuara.textContent =
+                    'Gagal mengaktifkan suara. Coba tekan kembali.';
+
+            } finally {
+
+                tombolSuara.disabled = false;
+
+            }
 
         });
+
+
+        // =====================================
+        // PULIHKAN STATUS SAAT HALAMAN DIBUKA
+        // =====================================
+
+        if (suaraAktif) {
+
+            perbaruiStatusAktivasi();
+
+            mulaiPemeriksaanAlarm();
+
+        }
 
     </script>
 
