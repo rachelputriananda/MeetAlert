@@ -24,20 +24,20 @@ class SendMeetingReminders extends Command
         $berhasil = 0;
 
         foreach ($notifications as $notification) {
-
             try {
-
                 // Cari pemilik pengingat.
                 $user = User::find($notification->user_id);
 
-                // Kirim push notification ke perangkat pengguna.
-                if ($user) {
-                    $user->notify(
-                        new MeetingPushNotification(
-                            $notification->message
-                        )
+                if (!$user) {
+                    throw new \RuntimeException(
+                        'Pengguna dengan ID ' . $notification->user_id . ' tidak ditemukan.'
                     );
                 }
+
+                // Kirim push notification.
+                $user->notify(
+                    new MeetingPushNotification($notification->message)
+                );
 
                 // Tandai pengingat sudah diproses.
                 $notification->update([
@@ -90,12 +90,14 @@ class SendMeetingReminders extends Command
                 ]);
 
             } catch (\Throwable $e) {
-
                 $this->error(
-                    'Gagal memproses pengingat ID ' .
-                    $notification->id . ': ' . $e->getMessage()
+                    'Gagal ID ' . $notification->id .
+                    ' | ' . get_class($e) .
+                    ' | ' . $e->getMessage()
                 );
 
+                // Tampilkan lokasi dan urutan pemanggilan error.
+                $this->line($e->getTraceAsString());
             }
         }
 
