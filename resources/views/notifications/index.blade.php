@@ -20,7 +20,6 @@
             min-height: 100vh;
         }
 
-        /* HEADER */
         .top-header {
             display: flex;
             justify-content: space-between;
@@ -40,7 +39,6 @@
             min-width: 0;
         }
 
-        /* TOMBOL KEMBALI */
         .btn-kembali {
             width: 40px;
             height: 40px;
@@ -125,14 +123,12 @@
             background: #fff5f6;
         }
 
-        /* KONTEN */
         .main {
             width: 90%;
             max-width: 1050px;
             margin: 30px auto;
         }
 
-        /* PENGATURAN SUARA */
         .sound-box {
             background: white;
             padding: 22px;
@@ -207,7 +203,6 @@
             font-weight: 500;
         }
 
-        /* TOMBOL AKTIFKAN SUARA */
         .btn-suara {
             margin-top: 18px;
             padding: 12px 20px;
@@ -235,7 +230,6 @@
             font-size: 13px;
         }
 
-        /* DAFTAR NOTIFIKASI */
         .card {
             width: 100%;
             background: white;
@@ -280,7 +274,6 @@
             font-size: 12px;
         }
 
-        /* TOMBOL AKSI */
         .actions {
             display: flex;
             gap: 10px;
@@ -314,7 +307,6 @@
             opacity: .85;
         }
 
-        /* STATUS NOTIFIKASI */
         .status {
             display: inline-block;
             margin-top: 12px;
@@ -345,7 +337,6 @@
             color: #873b50;
         }
 
-        /* RESPONSIVE TABLET */
         @media (max-width: 750px) {
             .main {
                 width: 92%;
@@ -353,7 +344,6 @@
             }
         }
 
-        /* RESPONSIVE HANDPHONE */
         @media (max-width: 500px) {
             .top-header {
                 padding: 15px 13px;
@@ -958,7 +948,8 @@
 
         const vapidPublicKey = @json(config('webpush.vapid.public_key'));
 
-        // Mengubah VAPID Public Key
+
+        // MENGUBAH VAPID PUBLIC KEY
         function ubahVapidKey(base64String) {
 
             const padding = '='.repeat((4 - base64String.length % 4) % 4);
@@ -1002,24 +993,64 @@
                     return 'Izin notifikasi belum diberikan.';
                 }
 
+                // Daftarkan service worker yang benar.
                 const registration =
                     await navigator.serviceWorker.register('/service-worker.js');
 
                 await navigator.serviceWorker.ready;
 
+                // Ambil langganan lama.
                 let subscription =
                     await registration.pushManager.getSubscription();
 
-                if (!subscription) {
+                // Hapus langganan lama agar tidak memakai VAPID Public Key lama.
+                if (subscription) {
 
-                    subscription =
-                        await registration.pushManager.subscribe({
-                            userVisibleOnly: true,
-                            applicationServerKey: ubahVapidKey(vapidPublicKey)
-                        });
+                    const endpointLama = subscription.endpoint;
+
+                    try {
+
+                        await fetch(
+                            "{{ route('push-subscriptions.destroy') }}",
+                            {
+                                method: 'DELETE',
+
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN':
+                                        document.querySelector(
+                                            'meta[name="csrf-token"]'
+                                        ).content
+                                },
+
+                                body: JSON.stringify({
+                                    endpoint: endpointLama
+                                })
+                            }
+                        );
+
+                    } catch (error) {
+
+                        console.warn(
+                            'Penghapusan langganan lama gagal:',
+                            error
+                        );
+
+                    }
+
+                    await subscription.unsubscribe();
 
                 }
 
+                // Buat langganan baru menggunakan VAPID Public Key terbaru.
+                subscription =
+                    await registration.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: ubahVapidKey(vapidPublicKey)
+                    });
+
+                // Simpan langganan baru ke database.
                 const response = await fetch(
                     "{{ route('push-subscriptions.store') }}",
                     {
@@ -1090,7 +1121,7 @@
 
             }
 
-            // Mengaktifkan pemeriksaan alarm yang sudah ada
+            // Mengaktifkan pemeriksaan alarm yang sudah ada.
             await periksaAlarm();
 
             pemeriksaanAlarm = setInterval(function () {
@@ -1099,7 +1130,7 @@
 
             }, 3000);
 
-            // Mengaktifkan push notification HP
+            // Mengaktifkan push notification HP.
             const hasilPush = await aktifkanPushNotification();
 
             statusSuara.textContent =
