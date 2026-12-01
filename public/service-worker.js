@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meetalert-v1';
+const CACHE_NAME = 'meetalert-v2';
 
 const FILES_TO_CACHE = [
     '/',
@@ -52,5 +52,65 @@ self.addEventListener('fetch', (event) => {
             .catch(() => {
                 return caches.match(event.request);
             })
+    );
+});
+
+// Menerima push notification dari server
+self.addEventListener('push', (event) => {
+    let data = {
+        title: 'MeetAlert',
+        body: 'Kamu memiliki pengingat agenda baru.',
+        url: '/dashboard'
+    };
+
+    if (event.data) {
+        try {
+            data = {
+                ...data,
+                ...event.data.json()
+            };
+        } catch (error) {
+            data.body = event.data.text();
+        }
+    }
+
+    const options = {
+        body: data.body,
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        data: {
+            url: data.url || '/dashboard'
+        },
+        vibrate: [200, 100, 200],
+        requireInteraction: true
+    };
+
+    event.waitUntil(
+        self.registration.showNotification(
+            data.title || 'MeetAlert',
+            options
+        )
+    );
+});
+
+// Ketika notifikasi ditekan
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+
+    const url = event.notification.data?.url || '/dashboard';
+
+    event.waitUntil(
+        clients.matchAll({
+            type: 'window',
+            includeUncontrolled: true
+        }).then((windowClients) => {
+            for (const client of windowClients) {
+                if (client.url.startsWith(self.location.origin)) {
+                    return client.focus().then(() => client.navigate(url));
+                }
+            }
+
+            return clients.openWindow(url);
+        })
     );
 });

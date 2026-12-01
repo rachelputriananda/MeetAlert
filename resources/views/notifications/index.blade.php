@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Notifikasi & Suara Alarm</title>
 
     <style>
@@ -951,7 +952,118 @@
         }
 
 
-        // AKTIFKAN SUARA ALARM
+        // =====================================
+        // PUSH NOTIFICATION MEETALERT
+        // =====================================
+
+        const vapidPublicKey = @json(config('webpush.vapid.public_key'));
+
+        // Mengubah VAPID Public Key
+        function ubahVapidKey(base64String) {
+
+            const padding = '='.repeat((4 - base64String.length % 4) % 4);
+
+            const base64 = (base64String + padding)
+                .replace(/-/g, '+')
+                .replace(/_/g, '/');
+
+            const rawData = window.atob(base64);
+
+            return Uint8Array.from(
+                [...rawData].map(char => char.charCodeAt(0))
+            );
+
+        }
+
+
+        // MENGAKTIFKAN PUSH NOTIFICATION
+        async function aktifkanPushNotification() {
+
+            try {
+
+                if (
+                    !('serviceWorker' in navigator) ||
+                    !('PushManager' in window)
+                ) {
+                    return 'HP atau browser belum mendukung push notification.';
+                }
+
+                if (!('Notification' in window)) {
+                    return 'Browser tidak mendukung notifikasi.';
+                }
+
+                if (!vapidPublicKey) {
+                    return 'VAPID Public Key belum terbaca.';
+                }
+
+                const izin = await Notification.requestPermission();
+
+                if (izin !== 'granted') {
+                    return 'Izin notifikasi belum diberikan.';
+                }
+
+                const registration =
+                    await navigator.serviceWorker.register('/sw.js');
+
+                await navigator.serviceWorker.ready;
+
+                let subscription =
+                    await registration.pushManager.getSubscription();
+
+                if (!subscription) {
+
+                    subscription =
+                        await registration.pushManager.subscribe({
+                            userVisibleOnly: true,
+                            applicationServerKey: ubahVapidKey(vapidPublicKey)
+                        });
+
+                }
+
+                const response = await fetch(
+                    "{{ route('push-subscriptions.store') }}",
+                    {
+                        method: 'POST',
+
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN':
+                                document.querySelector(
+                                    'meta[name="csrf-token"]'
+                                ).content
+                        },
+
+                        body: JSON.stringify(subscription.toJSON())
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error(
+                        'Gagal menyimpan langganan notifikasi.'
+                    );
+                }
+
+                return 'Notifikasi HP berhasil diaktifkan.';
+
+            } catch (error) {
+
+                console.error(
+                    'Push notification error:',
+                    error
+                );
+
+                return 'Notifikasi HP gagal diaktifkan. Periksa koneksi dan izin browser.';
+
+            }
+
+        }
+
+
+        // =====================================
+        // AKTIFKAN SUARA DAN NOTIFIKASI
+        // =====================================
+
         tombolSuara.addEventListener('click', async function () {
 
             if (suaraAktif) return;
@@ -962,7 +1074,7 @@
             tombolSuara.textContent = 'Suara Alarm Aktif';
 
             statusSuara.textContent =
-                'Suara alarm berhasil diaktifkan.';
+                'Mengaktifkan suara dan notifikasi...';
 
             try {
 
@@ -978,6 +1090,7 @@
 
             }
 
+            // Mengaktifkan pemeriksaan alarm yang sudah ada
             await periksaAlarm();
 
             pemeriksaanAlarm = setInterval(function () {
@@ -985,6 +1098,12 @@
                 periksaAlarm();
 
             }, 3000);
+
+            // Mengaktifkan push notification HP
+            const hasilPush = await aktifkanPushNotification();
+
+            statusSuara.textContent =
+                'Suara alarm aktif. ' + hasilPush;
 
         });
 

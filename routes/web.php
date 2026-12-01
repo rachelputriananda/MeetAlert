@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 use App\Models\Meeting;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MeetingController;
@@ -71,6 +72,44 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/notifications/{id}/tunda', [MeetingNotificationController::class, 'tunda'])
         ->name('notifications.tunda');
+
+    // Web Push: Simpan langganan perangkat
+    Route::post('/push-subscriptions', function (Request $request) {
+
+        $request->validate([
+            'endpoint' => 'required|url',
+            'keys.p256dh' => 'required|string',
+            'keys.auth' => 'required|string',
+        ]);
+
+        $request->user()->updatePushSubscription(
+            $request->input('endpoint'),
+            $request->input('keys.p256dh'),
+            $request->input('keys.auth')
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Langganan notifikasi berhasil disimpan.'
+        ]);
+    })->name('push-subscriptions.store');
+
+    // Web Push: Hapus langganan perangkat
+    Route::delete('/push-subscriptions', function (Request $request) {
+
+        $request->validate([
+            'endpoint' => 'required|url',
+        ]);
+
+        $request->user()->deletePushSubscription(
+            $request->input('endpoint')
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Langganan notifikasi berhasil dihapus.'
+        ]);
+    })->name('push-subscriptions.destroy');
 
     // Logout
     Route::post('/logout', [LoginController::class, 'logout'])
