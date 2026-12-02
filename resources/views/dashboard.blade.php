@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -253,13 +254,17 @@
             border-radius: 50%;
             background: #fff5f6;
             color: #873b50;
-            font-size: 22px;
-            font-weight: bold;
-            line-height: 1;
             cursor: pointer;
             appearance: none;
             -webkit-appearance: none;
             transition: background .2s ease, transform .2s ease;
+        }
+
+        .toggle-calendar svg {
+            display: block;
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
         }
 
         .toggle-calendar:hover {
@@ -634,7 +639,19 @@
                         id="toggleCalendar"
                         aria-label="Tutup kalender"
                         title="Tutup kalender">
-                    ⌃
+
+                    <svg id="toggleArrow"
+                         viewBox="0 0 24 24"
+                         width="18"
+                         height="18"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2.5"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M6 15L12 9L18 15"/>
+                    </svg>
+
                 </button>
             </div>
 
@@ -926,19 +943,20 @@
         }, { passive: true });
 
         // BUKA DAN TUTUP KALENDER
-        const toggleButton =
-            document.getElementById('toggleCalendar');
+        const toggleButton = document.getElementById('toggleCalendar');
+        const toggleArrow = document.getElementById('toggleArrow');
 
         toggleButton.addEventListener('click', function () {
-            const isClosed =
-                calendarContent.classList.toggle('closed');
+            const isClosed = calendarContent.classList.toggle('closed');
 
             if (isClosed) {
-                toggleButton.textContent = '⌄';
+                // PANAH MENGHADAP KE BAWAH
+                toggleArrow.innerHTML = '<path d="M6 9L12 15L18 9"/>';
                 toggleButton.setAttribute('aria-label', 'Buka kalender');
                 toggleButton.setAttribute('title', 'Buka kalender');
             } else {
-                toggleButton.textContent = '⌃';
+                // PANAH MENGHADAP KE ATAS
+                toggleArrow.innerHTML = '<path d="M6 15L12 9L18 15"/>';
                 toggleButton.setAttribute('aria-label', 'Tutup kalender');
                 toggleButton.setAttribute('title', 'Tutup kalender');
             }

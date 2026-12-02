@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -526,12 +527,22 @@
 
             </div>
 
+            <!-- TOMBOL SUARA -->
             <button id="aktifkanSuara" class="btn-suara">
                 Aktifkan Suara Alarm
             </button>
 
             <p id="statusSuara" class="status-suara">
                 Suara alarm belum diaktifkan.
+            </p>
+
+            <!-- TOMBOL NOTIFIKASI HP -->
+            <button id="aktifkanNotifikasi" class="btn-suara">
+                Aktifkan Notifikasi HP
+            </button>
+
+            <p id="statusNotifikasi" class="status-suara">
+                Notifikasi HP belum diaktifkan.
             </p>
 
         </div>
@@ -672,6 +683,12 @@
 
         const tombolSuara = document.getElementById('aktifkanSuara');
         const statusSuara = document.getElementById('statusSuara');
+
+        const tombolNotifikasi =
+            document.getElementById('aktifkanNotifikasi');
+
+        const statusNotifikasi =
+            document.getElementById('statusNotifikasi');
 
         const alarmAudio = document.getElementById('alarmAudio');
         const previewAudio = document.getElementById('previewAudio');
@@ -1188,8 +1205,11 @@
 
                 if (!response.ok) {
 
+                    const errorText = await response.text();
+
                     throw new Error(
-                        'Gagal menyimpan langganan notifikasi.'
+                        'Gagal menyimpan subscription. HTTP ' +
+                        response.status + ': ' + errorText
                     );
 
                 }
@@ -1203,11 +1223,54 @@
                     error
                 );
 
-                return 'Notifikasi HP gagal diaktifkan. Periksa koneksi dan izin browser.';
+                return 'Notifikasi HP gagal diaktifkan: ' + error.message;
 
             }
 
         }
+
+
+        // =====================================
+        // TOMBOL AKTIFKAN NOTIFIKASI HP
+        // =====================================
+
+        tombolNotifikasi.addEventListener('click', async function () {
+
+            tombolNotifikasi.disabled = true;
+
+            statusNotifikasi.textContent =
+                'Sedang mengaktifkan notifikasi HP...';
+
+            try {
+
+                const hasil = await aktifkanPushNotification();
+
+                statusNotifikasi.textContent = hasil;
+
+                if (hasil === 'Notifikasi HP berhasil diaktifkan.') {
+
+                    tombolNotifikasi.textContent =
+                        'Notifikasi HP Aktif';
+
+                }
+
+            } catch (error) {
+
+                console.error(
+                    'Aktivasi notifikasi gagal:',
+                    error
+                );
+
+                statusNotifikasi.textContent =
+                    'Gagal mengaktifkan notifikasi HP. ' + error.message;
+
+            } finally {
+
+                tombolNotifikasi.disabled = false;
+
+            }
+
+        });
 
 
         // =====================================
@@ -1234,7 +1297,7 @@
 
 
         // =====================================
-        // AKTIFKAN SUARA DAN NOTIFIKASI
+        // AKTIFKAN SUARA ALARM
         // =====================================
 
         tombolSuara.addEventListener('click', async function () {
@@ -1242,7 +1305,7 @@
             tombolSuara.disabled = true;
 
             statusSuara.textContent =
-                'Mengaktifkan suara dan notifikasi...';
+                'Mengaktifkan suara alarm...';
 
             try {
 
@@ -1268,17 +1331,10 @@
                 // Mulai pemeriksaan alarm.
                 mulaiPemeriksaanAlarm();
 
-                // Aktifkan push notification HP.
-                const hasilPush =
-                    await aktifkanPushNotification();
-
-                statusSuara.textContent =
-                    'Preferensi suara tersimpan. ' + hasilPush;
-
             } catch (error) {
 
                 console.error(
-                    'Aktivasi gagal:',
+                    'Aktivasi suara gagal:',
                     error
                 );
 
