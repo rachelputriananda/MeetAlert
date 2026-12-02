@@ -1012,6 +1012,31 @@
 
 
         // =====================================
+        // MENERIMA PERINTAH ALARM DARI SERVICE WORKER
+        // =====================================
+
+        if ('serviceWorker' in navigator) {
+
+            navigator.serviceWorker.addEventListener('message', async (event) => {
+
+                if (event.data && event.data.type === 'MEETALERT_ALARM') {
+
+                    console.log('MeetAlert menerima perintah alarm dari Service Worker.');
+
+                    if (suaraAktif) {
+
+                        await mulaiAlarm();
+
+                    }
+
+                }
+
+            });
+
+        }
+
+
+        // =====================================
         // MEMERIKSA PENGINGAT
         // =====================================
 
