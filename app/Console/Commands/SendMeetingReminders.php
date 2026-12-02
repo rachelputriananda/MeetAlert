@@ -8,6 +8,7 @@ use App\Models\MeetingNotification;
 use App\Models\Meeting;
 use App\Models\User;
 use App\Notifications\MeetingPushNotification;
+use NotificationChannels\WebPush\WebPushChannel;
 use Carbon\Carbon;
 
 class SendMeetingReminders extends Command
@@ -27,44 +28,79 @@ class SendMeetingReminders extends Command
 
         foreach ($notifications as $notification) {
             try {
-                // Cari pemilik pengingat.
                 $user = User::find($notification->user_id);
 
                 if (!$user) {
                     throw new \RuntimeException(
-                        'Pengguna dengan ID ' .
-                        $notification->user_id .
+                        'Pengguna ID ' . $notification->user_id .
                         ' tidak ditemukan.'
                     );
                 }
 
-                // Kirim Web Push.
-                $user->notify(
+                // Kirim Web Push dan ambil laporan aslinya.
+                $reports = app(WebPushChannel::class)->send(
+                    $user,
                     new MeetingPushNotification($notification->message)
                 );
 
-                // Catat bahwa proses pengiriman tidak menghasilkan exception.
-                Log::info('MeetAlert: Proses Web Push selesai.', [
-                    'notification_id' => $notification->id,
-                    'user_id' => $notification->user_id,
-                    'meeting_id' => $notification->meeting_id,
-                ]);
+                // Tidak ada laporan berarti tidak ada subscription
+                // yang berhasil diproses oleh channel.
+                if (empty($reports)) {
+                    $gagal++;
 
-                // Tandai pengingat sudah diproses.
+                    Log::error('MeetAlert: Tidak ada laporan Web Push.', [
+                        'notification_id' => $notification->id,
+                        'user_id' => $notification->user_id,
+                        'keterangan' => 'Subscription kosong atau tidak ditemukan.',
+                    ]);
+
+                    continue;
+                }
+
+                $semuaBerhasil = true;
+
+                foreach ($reports as $report) {
+                    if (!$report->isSuccess()) {
+                        $semuaBerhasil = false;
+
+                        Log::error('MeetAlert: Web Push gagal.', [
+                            'notification_id' => $notification->id,
+                            'user_id' => $notification->user_id,
+                            'alasan' => $report->getReason(),
+                            'subscription_kedaluwarsa' =>
+                                $report->isSubscriptionExpired(),
+                            'status_http' =>
+                                $report->getResponse()?->getStatusCode(),
+                        ]);
+                    }
+                }
+
+                // Jangan tandai terkirim jika ada laporan gagal.
+                if (!$semuaBerhasil) {
+                    $gagal++;
+                    continue;
+                }
+
+                // Semua laporan berhasil.
                 $notification->update([
                     'sent_at' => Carbon::now(),
                 ]);
 
                 $berhasil++;
 
-                // Cari data agenda.
+                Log::info('MeetAlert: Web Push berhasil diterima layanan push.', [
+                    'notification_id' => $notification->id,
+                    'user_id' => $notification->user_id,
+                    'jumlah_laporan' => count($reports),
+                ]);
+
+                // Proses agenda berulang.
                 $meeting = Meeting::find($notification->meeting_id);
 
                 if (!$meeting || $meeting->repeat_type === 'sekali') {
                     continue;
                 }
 
-                // Tentukan jadwal berikutnya.
                 $waktuAgenda = Carbon::parse(
                     $meeting->meeting_date . ' ' . $meeting->start_time
                 );
@@ -77,17 +113,14 @@ class SendMeetingReminders extends Command
                     continue;
                 }
 
-                // Perbarui tanggal agenda.
                 $meeting->update([
                     'meeting_date' => $waktuAgenda->format('Y-m-d'),
                 ]);
 
-                // Hitung waktu pengingat berikutnya.
                 $waktuPengingat = $waktuAgenda->copy()->subMinutes(
                     $meeting->reminder_before_minutes
                 );
 
-                // Buat pengingat berikutnya.
                 MeetingNotification::create([
                     'meeting_id' => $meeting->id,
                     'user_id' => $meeting->created_by,
@@ -103,22 +136,14 @@ class SendMeetingReminders extends Command
             } catch (\Throwable $e) {
                 $gagal++;
 
-                // Catat detail error ke laravel.log.
                 Log::error('MeetAlert: Gagal memproses pengingat.', [
                     'notification_id' => $notification->id,
                     'user_id' => $notification->user_id,
-                    'meeting_id' => $notification->meeting_id,
                     'error_class' => get_class($e),
                     'error_message' => $e->getMessage(),
                     'file' => $e->getFile(),
                     'line' => $e->getLine(),
                 ]);
-
-                $this->error(
-                    'Gagal ID ' . $notification->id .
-                    ' | ' . get_class($e) .
-                    ' | ' . $e->getMessage()
-                );
             }
         }
 
