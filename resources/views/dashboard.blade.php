@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -950,12 +949,10 @@
             const isClosed = calendarContent.classList.toggle('closed');
 
             if (isClosed) {
-                // PANAH MENGHADAP KE BAWAH
                 toggleArrow.innerHTML = '<path d="M6 9L12 15L18 9"/>';
                 toggleButton.setAttribute('aria-label', 'Buka kalender');
                 toggleButton.setAttribute('title', 'Buka kalender');
             } else {
-                // PANAH MENGHADAP KE ATAS
                 toggleArrow.innerHTML = '<path d="M6 15L12 9L18 15"/>';
                 toggleButton.setAttribute('aria-label', 'Tutup kalender');
                 toggleButton.setAttribute('title', 'Tutup kalender');
@@ -983,6 +980,156 @@
             }
         });
 
+        // ==================================================
+        // PEMERIKSAAN ALARM MEETALERT DI HALAMAN KALENDER
+        // ==================================================
+
+        const alarmAudioMeetAlert = new Audio('/alarm2.mp3');
+        alarmAudioMeetAlert.loop = true;
+
+        let alarmSedangBunyiMeetAlert = false;
+        let sedangMemeriksaAlarmMeetAlert = false;
+
+        const suaraAktifMeetAlert =
+            localStorage.getItem('meetAlertSoundEnabled') === 'true';
+
+        const suaraPilihanMeetAlert =
+            localStorage.getItem('meetAlertSoundChoice') || 'klasik';
+
+        let audioContextMeetAlert = null;
+        let oscillatorMeetAlert = null;
+        let gainMeetAlert = null;
+
+        // MEMULAI ALARM
+        async function mulaiAlarmMeetAlert() {
+            if (!suaraAktifMeetAlert || alarmSedangBunyiMeetAlert) {
+                return;
+            }
+
+            alarmSedangBunyiMeetAlert = true;
+
+            try {
+                if (suaraPilihanMeetAlert === 'klasik') {
+                    await alarmAudioMeetAlert.play();
+                } else {
+                    audioContextMeetAlert = new (
+                        window.AudioContext || window.webkitAudioContext
+                    )();
+
+                    if (audioContextMeetAlert.state === 'suspended') {
+                        await audioContextMeetAlert.resume();
+                    }
+
+                    oscillatorMeetAlert =
+                        audioContextMeetAlert.createOscillator();
+
+                    gainMeetAlert =
+                        audioContextMeetAlert.createGain();
+
+                    oscillatorMeetAlert.connect(gainMeetAlert);
+                    gainMeetAlert.connect(
+                        audioContextMeetAlert.destination
+                    );
+
+                    oscillatorMeetAlert.type = 'sine';
+
+                    oscillatorMeetAlert.frequency.value =
+                        suaraPilihanMeetAlert === 'denting' ? 880 :
+                        suaraPilihanMeetAlert === 'digital' ? 1200 : 520;
+
+                    gainMeetAlert.gain.value = 0.15;
+
+                    oscillatorMeetAlert.start();
+                }
+
+            } catch (error) {
+                console.log('Alarm belum bisa diputar:', error);
+                alarmSedangBunyiMeetAlert = false;
+            }
+        }
+
+        // MENGHENTIKAN ALARM
+        function hentikanAlarmMeetAlert() {
+            alarmAudioMeetAlert.pause();
+            alarmAudioMeetAlert.currentTime = 0;
+
+            if (oscillatorMeetAlert) {
+                try {
+                    oscillatorMeetAlert.stop();
+                } catch (error) {}
+
+                oscillatorMeetAlert = null;
+            }
+
+            if (audioContextMeetAlert) {
+                audioContextMeetAlert.close();
+                audioContextMeetAlert = null;
+            }
+
+            alarmSedangBunyiMeetAlert = false;
+        }
+
+        // MEMERIKSA PENGINGAT DARI DATABASE
+        async function periksaAlarmMeetAlert() {
+            if (sedangMemeriksaAlarmMeetAlert) {
+                return;
+            }
+
+            sedangMemeriksaAlarmMeetAlert = true;
+
+            try {
+                const response = await fetch(
+                    "{{ route('notifications.checkAlarm') }}",
+                    {
+                        headers: {
+                            'Accept': 'application/json'
+                        },
+                        cache: 'no-store'
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error('Gagal memeriksa pengingat');
+                }
+
+                const data = await response.json();
+
+                if (data.length > 0) {
+                    await mulaiAlarmMeetAlert();
+                } else {
+                    hentikanAlarmMeetAlert();
+                }
+
+            } catch (error) {
+                console.log('Pemeriksaan alarm gagal:', error);
+
+            } finally {
+                sedangMemeriksaAlarmMeetAlert = false;
+            }
+        }
+
+        // PERIKSA ALARM SETIAP 3 DETIK
+        if (suaraAktifMeetAlert) {
+            periksaAlarmMeetAlert();
+
+            setInterval(periksaAlarmMeetAlert, 3000);
+        }
+
+        // MENERIMA PESAN DARI SERVICE WORKER
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.addEventListener(
+                'message',
+                function(event) {
+                    if (
+                        event.data &&
+                        event.data.type === 'MEETALERT_ALARM'
+                    ) {
+                        mulaiAlarmMeetAlert();
+                    }
+                }
+            );
+        }
+
         // TAMPILKAN KALENDER
         renderCalendar();
     </script>
@@ -993,10 +1140,16 @@
             window.addEventListener('load', function () {
                 navigator.serviceWorker.register('/service-worker.js')
                     .then(function (registration) {
-                        console.log('MeetAlert PWA berhasil didaftarkan:', registration);
+                        console.log(
+                            'MeetAlert PWA berhasil didaftarkan:',
+                            registration
+                        );
                     })
                     .catch(function (error) {
-                        console.log('Pendaftaran PWA gagal:', error);
+                        console.log(
+                            'Pendaftaran PWA gagal:',
+                            error
+                        );
                     });
             });
         }

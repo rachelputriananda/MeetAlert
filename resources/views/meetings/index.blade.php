@@ -22,7 +22,6 @@
             color: #3d2930;
         }
 
-        /* HEADER */
         .top-header {
             width: 100%;
             height: 75px;
@@ -61,7 +60,6 @@
             color: white;
         }
 
-        /* MENU PENGATURAN */
         .settings-menu {
             display: none;
             position: absolute;
@@ -106,14 +104,12 @@
             padding-top: 5px;
         }
 
-        /* MAIN */
         .main {
             padding: 5px 38px 100px;
             max-width: 1500px;
             margin: auto;
         }
 
-        /* PESAN */
         .success {
             background: #eaf7ee;
             color: #247442;
@@ -132,7 +128,6 @@
             font-size: 13px;
         }
 
-        /* FILTER */
         .filter-card {
             margin-bottom: 25px;
         }
@@ -169,7 +164,6 @@
             border-color: #873b50;
         }
 
-        /* JUDUL */
         .agenda-heading {
             display: flex;
             justify-content: space-between;
@@ -187,7 +181,6 @@
             font-size: 12px;
         }
 
-        /* KARTU AGENDA */
         .agenda-list {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -226,7 +219,6 @@
             overflow-wrap: anywhere;
         }
 
-        /* STATUS */
         .status {
             display: inline-block;
             padding: 6px 9px;
@@ -256,7 +248,6 @@
             color: #247442;
         }
 
-        /* INFORMASI */
         .agenda-info {
             display: flex;
             flex-direction: column;
@@ -295,7 +286,6 @@
             overflow-wrap: anywhere;
         }
 
-        /* AKSI */
         .agenda-actions {
             display: flex;
             align-items: center;
@@ -342,7 +332,6 @@
             display: inline-flex;
         }
 
-        /* MODAL */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -442,7 +431,6 @@
             overflow-wrap: anywhere;
         }
 
-        /* KOSONG */
         .empty {
             grid-column: 1 / -1;
             background: white;
@@ -460,7 +448,6 @@
             margin-bottom: 10px;
         }
 
-        /* NAVIGASI BAWAH */
         .bottom-actions {
             position: fixed;
             left: 38px;
@@ -523,7 +510,6 @@
             transform: translateY(-2px);
         }
 
-        /* RESPONSIVE */
         @media (max-width: 900px) {
             .top-header {
                 padding: 0 20px;
@@ -630,7 +616,6 @@
 
 <body>
 
-    <!-- HEADER -->
     <header class="top-header">
         <div class="logo">MeetAlert</div>
 
@@ -662,7 +647,6 @@
         </div>
     </header>
 
-    <!-- MAIN -->
     <main class="main">
 
         @if(session('success'))
@@ -673,7 +657,6 @@
             <div class="error">{{ session('error') }}</div>
         @endif
 
-        <!-- FILTER -->
         <div class="filter-card">
             <div class="filter-list">
 
@@ -689,7 +672,6 @@
             </div>
         </div>
 
-        <!-- DAFTAR KEGIATAN -->
         <div class="agenda-heading">
             <h3>Daftar Kegiatan</h3>
 
@@ -779,7 +761,6 @@
                         </div>
                     @endif
 
-                    <!-- TOMBOL AKSI -->
                     <div class="agenda-actions">
 
                         <a href="{{ route('meetings.edit', $meeting->id) }}"
@@ -852,7 +833,6 @@
 
     </main>
 
-    <!-- MODAL DETAIL -->
     <div class="modal-overlay" id="detailModal">
 
         <div class="modal-content">
@@ -910,7 +890,6 @@
 
     </div>
 
-    <!-- NAVIGASI BAWAH -->
     <div class="bottom-actions">
 
         <div class="navigation-buttons">
@@ -1129,6 +1108,164 @@
             }
 
         });
+
+        // =====================================
+        // PEMERIKSAAN ALARM MEETALERT
+        // =====================================
+
+        const alarmAudio = new Audio('/alarm2.mp3');
+        alarmAudio.loop = true;
+
+        let alarmSedangBunyi = false;
+        let sedangMemeriksaAlarm = false;
+
+        const suaraAktif =
+            localStorage.getItem('meetAlertSoundEnabled') === 'true';
+
+        const suaraPilihan =
+            localStorage.getItem('meetAlertSoundChoice') || 'klasik';
+
+        let audioContextAlarm = null;
+        let oscillatorAlarm = null;
+        let gainAlarm = null;
+        let intervalNadaAlarm = null;
+
+        async function mulaiAlarmMeetAlert() {
+
+            if (!suaraAktif || alarmSedangBunyi) return;
+
+            alarmSedangBunyi = true;
+
+            try {
+
+                if (suaraPilihan === 'klasik') {
+
+                    await alarmAudio.play();
+
+                } else {
+
+                    audioContextAlarm = new (
+                        window.AudioContext ||
+                        window.webkitAudioContext
+                    )();
+
+                    if (audioContextAlarm.state === 'suspended') {
+                        await audioContextAlarm.resume();
+                    }
+
+                    oscillatorAlarm = audioContextAlarm.createOscillator();
+                    gainAlarm = audioContextAlarm.createGain();
+
+                    oscillatorAlarm.connect(gainAlarm);
+                    gainAlarm.connect(audioContextAlarm.destination);
+
+                    oscillatorAlarm.type = 'sine';
+
+                    const frekuensi =
+                        suaraPilihan === 'denting' ? 880 :
+                        suaraPilihan === 'digital' ? 1200 : 520;
+
+                    oscillatorAlarm.frequency.value = frekuensi;
+                    gainAlarm.gain.value = 0.15;
+
+                    oscillatorAlarm.start();
+
+                }
+
+            } catch (error) {
+
+                console.log('Alarm belum bisa diputar:', error);
+                alarmSedangBunyi = false;
+
+            }
+        }
+
+        function hentikanAlarmMeetAlert() {
+
+            alarmAudio.pause();
+            alarmAudio.currentTime = 0;
+
+            if (oscillatorAlarm) {
+                try {
+                    oscillatorAlarm.stop();
+                } catch (error) {}
+
+                oscillatorAlarm = null;
+            }
+
+            if (audioContextAlarm) {
+                audioContextAlarm.close();
+                audioContextAlarm = null;
+            }
+
+            alarmSedangBunyi = false;
+        }
+
+        async function periksaAlarmMeetAlert() {
+
+            if (sedangMemeriksaAlarm) return;
+
+            sedangMemeriksaAlarm = true;
+
+            try {
+
+                const response = await fetch(
+                    "{{ route('notifications.checkAlarm') }}",
+                    {
+                        headers: {
+                            'Accept': 'application/json'
+                        },
+                        cache: 'no-store'
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error('Gagal memeriksa pengingat');
+                }
+
+                const data = await response.json();
+
+                if (data.length > 0) {
+                    await mulaiAlarmMeetAlert();
+                } else {
+                    hentikanAlarmMeetAlert();
+                }
+
+            } catch (error) {
+
+                console.log('Pemeriksaan alarm gagal:', error);
+
+            } finally {
+
+                sedangMemeriksaAlarm = false;
+
+            }
+        }
+
+        // PERIKSA SETIAP 3 DETIK
+        if (suaraAktif) {
+
+            periksaAlarmMeetAlert();
+
+            setInterval(periksaAlarmMeetAlert, 3000);
+
+        }
+
+        // MENERIMA PESAN DARI SERVICE WORKER
+        if ('serviceWorker' in navigator) {
+
+            navigator.serviceWorker.addEventListener('message', function(event) {
+
+                if (
+                    event.data &&
+                    event.data.type === 'MEETALERT_ALARM'
+                ) {
+                    mulaiAlarmMeetAlert();
+                }
+
+            });
+
+        }
 
     </script>
 
