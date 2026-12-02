@@ -237,24 +237,37 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 38px;
+            width: 100%;
+            height: 42px;
             margin-top: 8px;
         }
 
         .toggle-calendar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
             width: 38px;
-            height: 32px;
+            height: 38px;
+            padding: 0;
             border: none;
-            background: transparent;
+            border-radius: 50%;
+            background: #fff5f6;
             color: #873b50;
-            border-radius: 8px;
             font-size: 22px;
             font-weight: bold;
+            line-height: 1;
             cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            transition: background .2s ease, transform .2s ease;
         }
 
         .toggle-calendar:hover {
-            background: #fff0f3;
+            background: #fce8ed;
+        }
+
+        .toggle-calendar:active {
+            transform: scale(.95);
         }
 
         /* AGENDA TANGGAL */
@@ -381,7 +394,6 @@
             transition: .2s;
         }
 
-        /* POSISI TANDA PLUS */
         .add-btn span {
             display: block;
             line-height: 1;
@@ -472,6 +484,7 @@
 
             .calendar-toggle-row {
                 margin-top: 8px;
+                height: 42px;
             }
 
             .selected-agenda {
@@ -562,7 +575,6 @@
 
     <!-- HEADER -->
     <header class="top-header">
-
         <h1 class="header-title">Kalender</h1>
 
         <div class="settings-wrapper">
@@ -575,7 +587,6 @@
             </button>
 
             <div class="settings-menu" id="settingsMenu">
-
                 <a href="{{ route('notifications.index') }}">
                     Notifikasi dan Suara Alarm
                 </a>
@@ -586,15 +597,12 @@
                         Keluar Akun
                     </button>
                 </form>
-
             </div>
         </div>
-
     </header>
 
     <!-- KONTEN UTAMA -->
     <main class="main">
-
         <div class="calendar-card">
 
             <div class="calendar-header">
@@ -606,7 +614,6 @@
 
             <!-- KALENDER -->
             <div class="calendar-content" id="calendarContent">
-
                 <div class="weekdays">
                     <div class="weekday">Min</div>
                     <div class="weekday">Sen</div>
@@ -618,7 +625,6 @@
                 </div>
 
                 <div class="calendar-days" id="calendarDays"></div>
-
             </div>
 
             <!-- TOMBOL NAIK TURUN -->
@@ -639,24 +645,18 @@
             </div>
 
         </div>
-
     </main>
 
     <!-- NAVIGASI BAWAH DAN TOMBOL TAMBAH -->
     <div class="bottom-actions">
-
         <div class="navigation-buttons">
-
-            <a href="{{ route('dashboard') }}"
-               class="nav-btn active">
+            <a href="{{ route('dashboard') }}" class="nav-btn active">
                 ▦ Kalender
             </a>
 
-            <a href="{{ route('meetings.index') }}"
-               class="nav-btn">
+            <a href="{{ route('meetings.index') }}" class="nav-btn">
                 ☷ Daftar Kegiatan
             </a>
-
         </div>
 
         <a href="{{ route('meetings.create') }}"
@@ -665,7 +665,6 @@
            aria-label="Tambah agenda">
             <span>+</span>
         </a>
-
     </div>
 
     <script>
