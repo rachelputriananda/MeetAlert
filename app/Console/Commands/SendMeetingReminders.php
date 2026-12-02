@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 use App\Models\MeetingNotification;
 use App\Models\Meeting;
 use App\Models\User;
@@ -22,6 +23,7 @@ class SendMeetingReminders extends Command
             ->get();
 
         $berhasil = 0;
+        $gagal = 0;
 
         foreach ($notifications as $notification) {
             try {
@@ -30,14 +32,23 @@ class SendMeetingReminders extends Command
 
                 if (!$user) {
                     throw new \RuntimeException(
-                        'Pengguna dengan ID ' . $notification->user_id . ' tidak ditemukan.'
+                        'Pengguna dengan ID ' .
+                        $notification->user_id .
+                        ' tidak ditemukan.'
                     );
                 }
 
-                // Kirim push notification.
+                // Kirim Web Push.
                 $user->notify(
                     new MeetingPushNotification($notification->message)
                 );
+
+                // Catat bahwa proses pengiriman tidak menghasilkan exception.
+                Log::info('MeetAlert: Proses Web Push selesai.', [
+                    'notification_id' => $notification->id,
+                    'user_id' => $notification->user_id,
+                    'meeting_id' => $notification->meeting_id,
+                ]);
 
                 // Tandai pengingat sudah diproses.
                 $notification->update([
@@ -90,20 +101,35 @@ class SendMeetingReminders extends Command
                 ]);
 
             } catch (\Throwable $e) {
+                $gagal++;
+
+                // Catat detail error ke laravel.log.
+                Log::error('MeetAlert: Gagal memproses pengingat.', [
+                    'notification_id' => $notification->id,
+                    'user_id' => $notification->user_id,
+                    'meeting_id' => $notification->meeting_id,
+                    'error_class' => get_class($e),
+                    'error_message' => $e->getMessage(),
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
+                ]);
+
                 $this->error(
                     'Gagal ID ' . $notification->id .
                     ' | ' . get_class($e) .
                     ' | ' . $e->getMessage()
                 );
-
-                // Tampilkan lokasi dan urutan pemanggilan error.
-                $this->line($e->getTraceAsString());
             }
         }
 
-        $this->info(
-            $berhasil . ' pengingat berhasil diproses.'
-        );
+        Log::info('MeetAlert: Pemeriksaan pengingat selesai.', [
+            'berhasil' => $berhasil,
+            'gagal' => $gagal,
+            'waktu' => Carbon::now()->toDateTimeString(),
+        ]);
+
+        $this->info($berhasil . ' pengingat berhasil diproses.');
+        $this->info($gagal . ' pengingat gagal diproses.');
 
         return Command::SUCCESS;
     }
