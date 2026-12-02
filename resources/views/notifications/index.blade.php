@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -542,7 +541,7 @@
             </button>
 
             <p id="statusNotifikasi" class="status-suara">
-                Notifikasi HP belum diaktifkan.
+                Memeriksa status notifikasi HP...
             </p>
 
         </div>
@@ -727,7 +726,7 @@
 
 
         // =====================================
-        // MEMPERBARUI STATUS AKTIVASI
+        // MEMPERBARUI STATUS AKTIVASI SUARA
         // =====================================
 
         function perbaruiStatusAktivasi() {
@@ -1085,7 +1084,10 @@
             @json(config('webpush.vapid.public_key'));
 
 
+        // =====================================
         // MENGUBAH VAPID PUBLIC KEY
+        // =====================================
+
         function ubahVapidKey(base64String) {
 
             const padding = '='.repeat(
@@ -1149,12 +1151,13 @@
                 }
 
                 // Daftarkan service worker.
-                const registration =
-                    await navigator.serviceWorker.register(
-                        '/service-worker.js'
-                    );
+                await navigator.serviceWorker.register(
+                    '/service-worker.js'
+                );
 
-                await navigator.serviceWorker.ready;
+                // Ambil service worker yang sudah aktif.
+                const registration =
+                    await navigator.serviceWorker.ready;
 
                 // Ambil subscription yang sudah ada.
                 let subscription =
@@ -1224,6 +1227,125 @@
                 );
 
                 return 'Notifikasi HP gagal diaktifkan: ' + error.message;
+
+            }
+
+        }
+
+
+        // =====================================
+        // CEK STATUS NOTIFIKASI SAAT HALAMAN DIBUKA
+        // =====================================
+
+        async function periksaStatusNotifikasi() {
+
+            try {
+
+                if (
+                    !('serviceWorker' in navigator) ||
+                    !('PushManager' in window) ||
+                    !('Notification' in window)
+                ) {
+
+                    tombolNotifikasi.textContent =
+                        'Aktifkan Notifikasi HP';
+
+                    statusNotifikasi.textContent =
+                        'Browser belum mendukung push notification.';
+
+                    return;
+
+                }
+
+                // Cek izin notifikasi dari perangkat.
+                if (Notification.permission !== 'granted') {
+
+                    tombolNotifikasi.textContent =
+                        'Aktifkan Notifikasi HP';
+
+                    statusNotifikasi.textContent =
+                        'Izin notifikasi belum diberikan.';
+
+                    return;
+
+                }
+
+                // Ambil service worker aktif.
+                const registration =
+                    await navigator.serviceWorker.ready;
+
+                // Periksa subscription perangkat.
+                const subscription =
+                    await registration.pushManager.getSubscription();
+
+                if (!subscription) {
+
+                    tombolNotifikasi.textContent =
+                        'Aktifkan Notifikasi HP';
+
+                    statusNotifikasi.textContent =
+                        'Perangkat belum terdaftar untuk menerima notifikasi.';
+
+                    return;
+
+                }
+
+                // Simpan ulang subscription ke akun yang sedang login.
+                const response = await fetch(
+                    "{{ route('push-subscriptions.store') }}",
+                    {
+
+                        method: 'POST',
+
+                        credentials: 'same-origin',
+
+                        headers: {
+
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+
+                            'X-CSRF-TOKEN':
+                                document.querySelector(
+                                    'meta[name="csrf-token"]'
+                                ).content
+
+                        },
+
+                        body: JSON.stringify(
+                            subscription.toJSON()
+                        )
+
+                    }
+                );
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        'Gagal menyimpan subscription. HTTP ' +
+                        response.status
+                    );
+
+                }
+
+                // Tampilkan status aktif.
+                tombolNotifikasi.textContent =
+                    'Notifikasi HP Aktif';
+
+                statusNotifikasi.textContent =
+                    'Notifikasi HP sudah aktif di perangkat ini.';
+
+            } catch (error) {
+
+                console.error(
+                    'Gagal memeriksa status notifikasi:',
+                    error
+                );
+
+                tombolNotifikasi.textContent =
+                    'Aktifkan Notifikasi HP';
+
+                statusNotifikasi.textContent =
+                    'Status notifikasi belum dapat diperiksa. Silakan aktifkan kembali.';
 
             }
 
@@ -1361,6 +1483,9 @@
             mulaiPemeriksaanAlarm();
 
         }
+
+        // Cek status notifikasi secara otomatis.
+        periksaStatusNotifikasi();
 
     </script>
 
