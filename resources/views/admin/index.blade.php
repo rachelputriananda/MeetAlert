@@ -23,6 +23,29 @@
 
     @include('admin._tabs')
 
+    @if ($helpRequests->isNotEmpty())
+        <section class="sheet admin-help" aria-labelledby="helpTitle">
+            <h2 class="section-title admin-section-head" id="helpTitle"><x-icon name="key" :size="20" /> Permintaan lupa sandi ({{ $helpRequests->count() }})</h2>
+            <ul class="user-list">
+                @foreach ($helpRequests as $help)
+                    <li class="user-row user-row-help">
+                        <span class="user-main">
+                            <span class="user-name">{{ $help->user->name }}</span>
+                            <span class="user-mail">{{ $help->user->email }} · {{ $help->created_at->diffForHumans() }}</span>
+                        </span>
+                        <span class="help-acts">
+                            <a class="btn btn-primary btn-sm" href="{{ route('admin.users.show', $help->user) }}#pwTitle">Buat password</a>
+                            <form method="POST" action="{{ route('admin.help.dismiss', $help) }}">
+                                @csrf
+                                <button type="submit" class="btn btn-quiet btn-sm">Tutup</button>
+                            </form>
+                        </span>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
     <div class="stat-grid">
         @foreach ($cards as $card)
             <div class="sheet stat">

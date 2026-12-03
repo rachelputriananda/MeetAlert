@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PasswordHelpRequest;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 
@@ -20,9 +22,17 @@ class PasswordResetController extends Controller
 
     public function send(Request $request)
     {
-        abort_unless(self::mailReady(), 404);
-
         $request->validate(['email' => 'required|email']);
+
+        if (!self::mailReady()) {
+            // Tanpa email: catat permintaan untuk admin, sekali per pengguna selama belum ditangani.
+            $user = User::where('email', $request->input('email'))->first();
+            if ($user && !$user->disabled_at) {
+                PasswordHelpRequest::firstOrCreate(['user_id' => $user->id, 'resolved_at' => null]);
+            }
+
+            return back()->with('success', 'Permintaan terkirim ke admin MeetAlert. Bila email itu terdaftar, admin akan membuatkan password baru dan menyampaikannya kepada Anda.');
+        }
 
         $status = Password::sendResetLink($request->only('email'));
 

@@ -31,7 +31,7 @@ Route::get('/auth/google/callback', [GoogleCalendarController::class, 'callback'
 // Lupa sandi (tamu saja)
 Route::middleware('guest')->group(function () {
     Route::get('/lupa-sandi', [\App\Http\Controllers\PasswordResetController::class, 'request'])->name('password.request');
-    Route::post('/lupa-sandi', [\App\Http\Controllers\PasswordResetController::class, 'send'])->middleware('throttle:5,1')->name('password.email');
+    Route::post('/lupa-sandi', [\App\Http\Controllers\PasswordResetController::class, 'send'])->middleware('throttle:3,1')->name('password.email');
     Route::get('/sandi-baru/{token}', [\App\Http\Controllers\PasswordResetController::class, 'edit'])->name('password.reset');
     Route::post('/sandi-baru', [\App\Http\Controllers\PasswordResetController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
 });
@@ -148,6 +148,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/pengguna/{user}/status', [\App\Http\Controllers\AdminController::class, 'toggleDisabled'])->name('users.status');
         Route::post('/pengguna/{user}/password', [\App\Http\Controllers\AdminController::class, 'resetPassword'])->name('users.password');
         Route::delete('/pengguna/{user}', [\App\Http\Controllers\AdminController::class, 'destroy'])->name('users.destroy');
+        Route::post('/lupa-sandi/{helpRequest}/tutup', [\App\Http\Controllers\AdminController::class, 'dismissHelp'])->name('help.dismiss');
     });
 
     // Logout

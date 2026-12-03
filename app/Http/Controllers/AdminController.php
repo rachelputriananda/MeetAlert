@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Meeting;
 use App\Models\MeetingNotification;
+use App\Models\PasswordHelpRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,8 +29,9 @@ class AdminController extends Controller
         ];
 
         $recent = User::latest()->take(6)->get();
+        $helpRequests = PasswordHelpRequest::with('user')->whereNull('resolved_at')->latest()->get();
 
-        return view('admin.index', compact('stats', 'recent'));
+        return view('admin.index', compact('stats', 'recent', 'helpRequests'));
     }
 
     public function users(Request $request)
@@ -59,7 +61,9 @@ class AdminController extends Controller
             ->orderByDesc('meeting_date')->orderByDesc('start_time')
             ->take(10)->get();
 
-        return view('admin.user', compact('user', 'meetings'));
+        $helpRequest = PasswordHelpRequest::where('user_id', $user->id)->whereNull('resolved_at')->latest()->first();
+
+        return view('admin.user', compact('user', 'meetings', 'helpRequest'));
     }
 
     public function toggleAdmin(Request $request, User $user)
@@ -95,6 +99,8 @@ class AdminController extends Controller
         $user->password = $validated['password'];
         $user->save();
 
+        PasswordHelpRequest::where('user_id', $user->id)->whereNull('resolved_at')->update(['resolved_at' => now()]);
+
         return back()->with('success', "Password {$user->name} sudah diganti. Beri tahu pemiliknya lewat jalur pribadi.");
     }
 
@@ -113,6 +119,13 @@ class AdminController extends Controller
         }
 
         return redirect()->route('admin.users')->with('success', "Akun {$user->name} dan semua agendanya dihapus.");
+    }
+
+    public function dismissHelp(PasswordHelpRequest $helpRequest)
+    {
+        $helpRequest->update(['resolved_at' => now()]);
+
+        return back()->with('success', 'Permintaan lupa sandi ditutup.');
     }
 
     // Admin tidak boleh mencabut hak, menonaktifkan, atau menghapus akunnya sendiri.

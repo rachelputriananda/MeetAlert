@@ -65,6 +65,9 @@
 
         <section class="sheet sheet-pad" aria-labelledby="pwTitle">
             <h2 class="section-title" id="pwTitle">Ganti password</h2>
+            @if ($helpRequest)
+                <p class="status-line"><x-icon name="key" :size="18" /><span>Pengguna ini minta dibuatkan password baru {{ $helpRequest->created_at->diffForHumans() }}.</span></p>
+            @endif
             <p class="page-sub">Untuk pengguna yang lupa password. Sampaikan password baru lewat jalur pribadi.</p>
             <form class="form" method="POST" action="{{ route('admin.users.password', $user) }}" style="margin-top: 14px;" data-confirm="Ganti password {{ $user->name }}?" data-confirm-text="Password lama tidak berlaku lagi." data-confirm-ok="Ganti" data-confirm-busy="Menyimpan..." data-confirm-icon="shield">
                 @csrf
