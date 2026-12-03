@@ -174,7 +174,7 @@
 
         const body = $('dayBody');
         if (!list.length) {
-            body.innerHTML = '<div class="empty" style="border-top:1px solid var(--rule)"><strong>Halaman ini masih kosong.</strong>' +
+            body.innerHTML = '<div class="empty" style="border-top:1px solid var(--rule)">' +
                 '<span>Tidak ada agenda pada ' + longDate(selected) + '.</span>' +
                 '<a class="btn btn-quiet" href="' + createUrl + '?tanggal=' + iso(selected) + '">Tulis agenda di tanggal ini</a></div>';
             return;
