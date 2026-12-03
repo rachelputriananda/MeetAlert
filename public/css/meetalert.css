@@ -637,29 +637,32 @@ select.input { appearance: none; padding-right: 40px; background: #fff url("data
 
 /* ---------- Masuk / daftar: sampul terbuka ---------- */
 
-.auth { min-height: 100dvh; display: grid; }
+/* Satu layar, tanpa gulir. Bila layar terlalu pendek, hanya kolom formulir yang bisa digulir. */
+.auth { height: 100dvh; overflow: hidden; display: grid; }
 .auth-cover { padding: 28px 24px 30px; display: grid; gap: 14px; align-content: start; }
 .auth-cover .brand { font-size: 22px; }
 .auth-cover .brand img { width: 44px; height: 44px; border-radius: 12px; }
 .auth-tag { font-size: 15px; color: var(--on-cover-2); max-width: 34ch; }
 .auth-page {
     display: grid; align-content: center; justify-items: center;
+    min-height: 0; overflow-y: auto; overscroll-behavior: contain;
     padding: 32px 20px 48px;
     background: var(--ground);
 }
 .auth-form { width: 100%; max-width: 400px; }
 .auth-form h1 { font-size: 28px; font-weight: 750; letter-spacing: -0.02em; }
-.auth-form .lead { margin: 6px 0 22px; color: var(--ink-2); }
-.auth-alt { margin-top: 18px; color: var(--ink-2); font-size: 15px; }
+.auth-form h1 { margin: 0 0 18px; }
+.auth-alt { margin-top: 14px; color: var(--ink-2); font-size: 15px; text-align: center; }
+.auth-alt + .auth-alt { margin-top: 6px; }
 .auth-sheet { padding: 24px; }
 .auth-preview { display: none; }
 
 @media (min-width: 900px) {
-    .auth { grid-template-columns: minmax(320px, 0.9fr) 1.1fr; }
+    .auth { grid-template-columns: minmax(320px, 0.9fr) 1.1fr; grid-template-rows: minmax(0, 1fr); }
     .auth-cover { padding: 48px 44px; align-content: space-between; }
     .auth-preview { display: grid; gap: 10px; max-width: 420px; }
     .auth-preview .next { background: rgba(255, 245, 246, 0.96); color: var(--ink); }
-    .auth-page { padding: 48px; }
+    .auth-page { padding: 20px 48px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -682,8 +685,19 @@ select.input { appearance: none; padding-right: 40px; background: #fff url("data
 }
 
 @media (max-width: 899.98px) {
-    .auth { grid-template-rows: auto 1fr; }
-    .auth-page { align-content: start; }
+    .auth { grid-template-rows: auto minmax(0, 1fr); }
+    .auth-cover { padding: 12px 20px; padding-top: max(12px, env(safe-area-inset-top)); }
+    .auth-cover .brand { font-size: 20px; }
+    .auth-cover .brand img { width: 36px; height: 36px; border-radius: 10px; }
+    .auth-cover > .auth-tag { display: none; }
+    .auth-page { align-content: start; padding: 12px 20px max(20px, env(safe-area-inset-bottom)); }
+    .auth-form h1 { font-size: 24px; margin-bottom: 12px; }
+    .auth-sheet { padding: 14px 16px; }
+    .auth-sheet .input { min-height: 42px; padding-top: 8px; padding-bottom: 8px; }
+    .auth-sheet .field { gap: 4px; }
+    .auth-sheet .form { gap: 10px; }
+    .auth-sheet .or-line { margin: 12px 0; }
+    .auth-alt { margin-top: 10px; }
 }
 
 /* ---------- Profil & status Google Calendar ---------- */
