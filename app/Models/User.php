@@ -42,6 +42,11 @@ class User extends Authenticatable
         return in_array(strtolower($this->email), $emails, true);
     }
 
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new \App\Notifications\ResetPasswordNotification($token));
+    }
+
     protected function casts(): array
     {
         return [

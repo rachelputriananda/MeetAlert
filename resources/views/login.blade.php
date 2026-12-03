@@ -36,6 +36,11 @@
             @include('partials.password', ['id' => 'password', 'name' => 'password', 'autocomplete' => 'current-password', 'placeholder' => ' '])
         </div>
 
+        <div class="auth-row">
+            <label class="check"><input type="checkbox" name="remember" value="1" checked> Ingat akun saya</label>
+            <a href="{{ route('password.request') }}">Lupa sandi?</a>
+        </div>
+
         <button type="submit" class="btn btn-primary btn-block btn-lg">Masuk</button>
     </form>
 

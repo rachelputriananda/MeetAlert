@@ -29,6 +29,13 @@ services:
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-https://meetalert.zafii.tech/auth/google/callback}
       - ADMIN_EMAILS=${ADMIN_EMAILS:-}
+      - MAIL_MAILER=${MAIL_MAILER:-log}
+      - MAIL_HOST=${MAIL_HOST:-}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_USERNAME=${MAIL_USERNAME:-}
+      - MAIL_PASSWORD=${MAIL_PASSWORD:-}
+      - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:-no-reply@zafii.tech}
+      - MAIL_FROM_NAME=${MAIL_FROM_NAME:-MeetAlert}
     volumes:
       - storage:/var/www/html/storage
     healthcheck:

@@ -28,6 +28,14 @@ Route::get('/auth/google/login', [GoogleCalendarController::class, 'login'])
 Route::get('/auth/google/callback', [GoogleCalendarController::class, 'callback'])
     ->name('google.callback');
 
+// Lupa sandi (tamu saja)
+Route::middleware('guest')->group(function () {
+    Route::get('/lupa-sandi', [\App\Http\Controllers\PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/lupa-sandi', [\App\Http\Controllers\PasswordResetController::class, 'send'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/sandi-baru/{token}', [\App\Http\Controllers\PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/sandi-baru', [\App\Http\Controllers\PasswordResetController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
+});
+
 // Halaman Daftar
 Route::get('/register', [LoginController::class, 'showRegister'])
     ->name('register');

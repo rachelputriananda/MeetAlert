@@ -912,7 +912,7 @@ a.user-row:hover { background: var(--tint-2); }
 /* Nama kolom tampil di dalam kolom selama kosong, hilang begitu kolom terisi. */
 .ofield > label {
     position: absolute; z-index: 2; left: 50px; top: 26px; transform: translateY(-50%);
-    font-size: 16px; color: var(--ink-3); line-height: 1.2; pointer-events: none;
+    font-size: 16px; color: var(--ink-3); line-height: 1.2; pointer-events: none; right: 52px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .ofield:has(.input:not(:placeholder-shown)) > label,
 .ofield:has(.input:-webkit-autofill) > label { display: none; }
@@ -924,6 +924,12 @@ a.user-row:hover { background: var(--tint-2); }
 .ofield .password .btn-icon { min-height: 50px; }
 .ofield .error { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; font-weight: 600; color: var(--danger); }
 
+.auth-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; }
+.auth-row a { font-weight: 700; color: var(--accent); text-decoration: none; }
+.auth-row a:hover { text-decoration: underline; }
+.check { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-2); cursor: pointer; min-height: 40px; }
+.check input { width: 20px; height: 20px; margin: 0; }
+.auth-help { margin: 0 0 18px; padding-left: 20px; display: grid; gap: 8px; color: var(--ink-2); font-size: 15px; }
 .btn-lg { min-height: 52px; font-size: 16px; font-weight: 700; border-radius: 18px; }
 .auth-fields .btn-primary { margin-top: 4px; box-shadow: 0 10px 22px rgba(135, 59, 80, 0.28); }
 .auth-form .btn-google { border-color: var(--rule-strong); }
@@ -937,7 +943,7 @@ a.user-row:hover { background: var(--tint-2); }
     .auth-register .auth-cover { padding-bottom: 20px; }
 }
 @media (max-width: 899.98px) and (max-height: 700px) {
-    .auth-hello { gap: 2px; }
+    .auth-hello { display: none; }
     .auth-headline { font-size: 24px; }
     .auth-cover { gap: 16px; padding-bottom: 22px; }
     .auth-logo { width: 52px; height: 52px; border-radius: 16px; }
