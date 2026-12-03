@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') - MeetAlert</title>
     <link rel="icon" href="/favicon.ico">
-    <link rel="stylesheet" href="/css/meetalert.css?v=3">
+    <link rel="stylesheet" href="/css/meetalert.css?v=4">
     @include('partials.pwa')
 </head>
 @php
@@ -137,7 +137,17 @@
         </dialog>
     @endunless
 
-    <script src="/js/meetalert.js?v=3" defer></script>
+    <dialog class="confirm" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+        <div class="confirm-icon"><x-icon name="trash" :size="24" /></div>
+        <h2 class="welcome-title" id="confirmTitle"></h2>
+        <p class="welcome-text" id="confirmText"></p>
+        <div class="welcome-acts">
+            <button type="button" class="btn btn-quiet" data-confirm-cancel>Batal</button>
+            <button type="button" class="btn btn-danger-solid" data-confirm-ok></button>
+        </div>
+    </dialog>
+
+    <script src="/js/meetalert.js?v=4" defer></script>
     @stack('scripts')
 </body>
 </html>

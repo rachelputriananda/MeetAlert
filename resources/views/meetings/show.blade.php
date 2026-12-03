@@ -48,7 +48,7 @@
             <a class="btn btn-quiet" href="{{ route('meetings.calendar', $meeting) }}"><x-icon name="download-simple" :size="18" /> Simpan ke kalender HP</a>
 
             <form class="push" action="{{ route('meetings.destroy', $meeting) }}" method="POST"
-                  onsubmit="return confirm('Hapus agenda ini? Agenda dan pengingatnya tidak bisa dikembalikan.')">
+                  data-confirm="Hapus “{{ $meeting->title }}”?" data-confirm-text="Agenda dan pengingatnya terhapus permanen dan tidak bisa dikembalikan." data-confirm-ok="Hapus">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-danger"><x-icon name="trash" :size="18" /> Hapus</button>

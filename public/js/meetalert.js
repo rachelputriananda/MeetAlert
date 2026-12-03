@@ -137,6 +137,38 @@
     };
     window.MeetAlertSound = Sound;
 
+    // ---------- Konfirmasi aksi berbahaya: form[data-confirm] memakai dialog MeetAlert, bukan confirm() browser ----------
+    const confirmBox = document.getElementById('confirmDialog');
+    if (confirmBox && typeof confirmBox.showModal === 'function') {
+        let pending = null;
+        const okButton = confirmBox.querySelector('[data-confirm-ok]');
+
+        document.addEventListener('submit', function (event) {
+            const form = event.target;
+            if (!form.matches('form[data-confirm]') || form.dataset.confirmed === '1') return;
+            event.preventDefault();
+            pending = form;
+            confirmBox.querySelector('#confirmTitle').textContent = form.dataset.confirm;
+            confirmBox.querySelector('#confirmText').textContent = form.dataset.confirmText || '';
+            okButton.textContent = form.dataset.confirmOk || 'Lanjutkan';
+            okButton.disabled = false;
+            confirmBox.showModal();
+            confirmBox.querySelector('[data-confirm-cancel]').focus();
+        }, true);
+
+        okButton.addEventListener('click', function () {
+            if (!pending) return;
+            okButton.disabled = true;
+            okButton.textContent = 'Menghapus...';
+            pending.dataset.confirmed = '1';
+            pending.requestSubmit ? pending.requestSubmit() : pending.submit();
+        });
+        confirmBox.querySelector('[data-confirm-cancel]').addEventListener('click', function () { confirmBox.close(); });
+        // Klik di luar kotak = batal.
+        confirmBox.addEventListener('click', function (event) { if (event.target === confirmBox) confirmBox.close(); });
+        confirmBox.addEventListener('close', function () { pending = null; });
+    }
+
     // ---------- Notifikasi HP (Web Push) ----------
     const body = document.body.dataset;
 

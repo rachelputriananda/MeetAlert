@@ -75,7 +75,7 @@
                                     </form>
                                 @endif
                                 <form class="push" action="{{ route('meetings.destroy', $meeting) }}" method="POST"
-                                      onsubmit="return confirm('Hapus &quot;{{ addslashes($meeting->title) }}&quot;? Agenda dan pengingatnya tidak bisa dikembalikan.')">
+                                      data-confirm="Hapus “{{ $meeting->title }}”?" data-confirm-text="Agenda dan pengingatnya terhapus permanen dan tidak bisa dikembalikan." data-confirm-ok="Hapus">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-danger btn-sm" aria-label="Hapus {{ $meeting->title }}"><x-icon name="trash" :size="18" /> <span class="label">Hapus</span></button>
