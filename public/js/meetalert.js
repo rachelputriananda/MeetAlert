@@ -309,7 +309,7 @@
             sessionStorage.setItem('meetAlertPermsLater', 'yes');
         });
 
-        if (body.hasGoogle !== '1' && !localStorage.getItem(askedKey)) {
+        if (body.googleReady === '1' && body.hasGoogle !== '1' && !localStorage.getItem(askedKey)) {
             show('google');
         } else if (permsPending() && !sessionStorage.getItem('meetAlertPermsLater')) {
             show('perms');

@@ -121,6 +121,10 @@ class GoogleCalendarService
         }
 
         return Cache::remember($key, now()->addMinutes(10), function () use ($user) {
+            if (!config('services.google.client_id')) {
+                return ['connected' => false, 'reason' => 'Belum disiapkan di server. Minta admin mengisi kredensial Google.'];
+            }
+
             if (!$user->google_token) {
                 return ['connected' => false, 'reason' => 'Belum dihubungkan.'];
             }

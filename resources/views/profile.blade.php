@@ -28,9 +28,11 @@
             </div>
             <p class="page-sub" data-google-reason>Memeriksa sambungan ke Google...</p>
             <div class="acts">
-                <a class="btn btn-primary" href="{{ route('google.redirect') }}">
-                    <x-icon name="google-logo" :size="18" /> {{ auth()->user()->google_token ? 'Sambungkan ulang' : 'Sambungkan Google Calendar' }}
-                </a>
+                @if (config('services.google.client_id'))
+                    <a class="btn btn-primary" href="{{ route('google.redirect') }}">
+                        <x-icon name="google-logo" :size="18" /> {{ auth()->user()->google_token ? 'Sambungkan ulang' : 'Sambungkan Google Calendar' }}
+                    </a>
+                @endif
                 <button type="button" class="btn btn-quiet" id="googleRecheck"><x-icon name="arrows-clockwise" :size="18" /> <span>Periksa lagi</span></button>
             </div>
         </section>

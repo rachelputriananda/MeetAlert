@@ -20,6 +20,11 @@ class GoogleCalendarController extends Controller
 
     public function redirect()
     {
+        if (!config('services.google.client_id') || !config('services.google.client_secret')) {
+            return redirect()->route('profile')
+                ->with('error', 'Google Calendar belum disiapkan di server. Minta admin mengisi kredensial Google.');
+        }
+
         $client = new Client();
 
         $client->setClientId(config('services.google.client_id'));

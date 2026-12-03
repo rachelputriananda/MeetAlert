@@ -22,7 +22,8 @@
       data-push-store="{{ route('push-subscriptions.store') }}"
       data-vapid="{{ config('webpush.vapid.public_key') }}"
       data-user="{{ auth()->id() }}"
-      data-has-google="{{ auth()->user()->google_token ? '1' : '0' }}">
+      data-has-google="{{ auth()->user()->google_token ? '1' : '0' }}"
+      data-google-ready="{{ config('services.google.client_id') ? '1' : '0' }}">
     <a class="skip-link" href="#main">Langsung ke isi</a>
 
     <div class="app">
@@ -136,7 +137,7 @@
         </dialog>
     @endunless
 
-    <script src="/js/meetalert.js?v=2" defer></script>
+    <script src="/js/meetalert.js?v=3" defer></script>
     @stack('scripts')
 </body>
 </html>
