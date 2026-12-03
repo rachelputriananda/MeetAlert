@@ -3,7 +3,19 @@
 @section('title', 'Alarm & notifikasi')
 
 @php
-    $sounds = ['klasik' => 'Alarm klasik', 'denting' => 'Denting', 'digital' => 'Digital', 'lembut' => 'Lembut'];
+    $sounds = [
+        'klasik' => 'Alarm klasik',
+        'dingdong' => 'Ding-dong kantor',
+        'marimba' => 'Marimba',
+        'gamelan' => 'Gamelan',
+        'kotakmusik' => 'Kotak musik',
+        'kicau' => 'Kicau pagi',
+        'denting' => 'Denting',
+        'lembut' => 'Lembut',
+        'sonar' => 'Sonar',
+        'radar' => 'Radar',
+        'digital' => 'Digital',
+    ];
     $fmt = fn ($t) => \Carbon\Carbon::parse($t)->format('d-m-Y H.i');
 @endphp
 

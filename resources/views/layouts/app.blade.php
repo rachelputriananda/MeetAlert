@@ -147,7 +147,7 @@
         </div>
     </dialog>
 
-    <script src="/js/meetalert.js?v=4" defer></script>
+    <script src="/js/meetalert.js?v=5" defer></script>
     @stack('scripts')
 </body>
 </html>

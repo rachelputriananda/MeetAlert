@@ -54,13 +54,14 @@
         return audioContext;
     }
 
-    function tone(freq, at, length, type, volume) {
+    function tone(freq, at, length, type, volume, sweepTo) {
         const ctx = context();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         const start = ctx.currentTime + at;
         osc.type = type;
         osc.frequency.setValueAtTime(freq, start);
+        if (sweepTo) osc.frequency.exponentialRampToValueAtTime(sweepTo, start + length);
         gain.gain.setValueAtTime(0.001, start);
         gain.gain.exponentialRampToValueAtTime(volume, start + 0.04);
         gain.gain.exponentialRampToValueAtTime(0.001, start + length);
@@ -69,6 +70,16 @@
         osc.start(start);
         osc.stop(start + length + 0.05);
     }
+
+    // Bunyi lonceng logam: nada dasar + parsial tak harmonis yang meluruh lebih cepat.
+    function bell(freq, at, length, volume, ratios) {
+        (ratios || [[1, 1], [2.76, 0.35], [5.4, 0.12]]).forEach(function (r, i) {
+            tone(freq * r[0], at, length / (i + 1), 'sine', volume * r[1]);
+        });
+    }
+
+    // Lama satu putaran tiap suara (ms) saat alarm diulang.
+    const LOOP = { dingdong: 3000, gamelan: 2700, sonar: 2600 };
 
     function pattern(kind) {
         if (kind === 'denting') {
@@ -86,6 +97,37 @@
             tone(659, 0.4, 0.9, 'sine', 0.13);
             tone(784, 0.8, 1.1, 'sine', 0.12);
             tone(659, 1.3, 1.0, 'sine', 0.10);
+        } else if (kind === 'marimba') {
+            [[523.25, 0], [659.25, 0.18], [783.99, 0.36], [1046.5, 0.54], [783.99, 0.9], [1046.5, 1.08]].forEach(function (n) {
+                tone(n[0], n[1], 0.45, 'triangle', 0.2);
+                tone(n[0] * 4, n[1], 0.12, 'sine', 0.04);
+            });
+        } else if (kind === 'gamelan') {
+            // Laras slendro (perkiraan), seperti bonang dipukul.
+            const slendro = [294, 337, 386, 446, 512, 588];
+            [[2, 0], [3, 0.3], [4, 0.6], [3, 0.9], [2, 1.3], [0, 1.6]].forEach(function (n) {
+                bell(slendro[n[0]], n[1], 1.6, 0.16);
+            });
+        } else if (kind === 'dingdong') {
+            bell(659.25, 0, 1.6, 0.22, [[1, 1], [2, 0.3], [3, 0.1]]);
+            bell(523.25, 0.55, 2.1, 0.22, [[1, 1], [2, 0.3], [3, 0.1]]);
+        } else if (kind === 'kicau') {
+            [0, 0.14, 0.28, 1.0, 1.14, 1.28, 1.42].forEach(function (t, i) {
+                tone(2300 + (i % 2) * 300, t, 0.09, 'sine', 0.09, 3700);
+            });
+        } else if (kind === 'radar') {
+            [0, 0.4, 0.8, 1.2].forEach(function (t) {
+                tone(700, t, 0.3, 'triangle', 0.14, 1300);
+            });
+        } else if (kind === 'kotakmusik') {
+            [1318.5, 1568, 2093, 1760, 1568, 1318.5, 1568].forEach(function (f, i) {
+                bell(f, i * 0.22, 0.7, 0.1, [[1, 1], [3, 0.15]]);
+            });
+        } else if (kind === 'sonar') {
+            [0, 1.3].forEach(function (t) {
+                tone(1200, t, 1.2, 'sine', 0.2);
+                tone(1200, t + 0.35, 0.9, 'sine', 0.06);
+            });
         }
     }
 
@@ -118,7 +160,7 @@
                     await classic.play();
                 } else {
                     pattern(kind);
-                    loopTimer = setInterval(function () { pattern(kind); }, 2200);
+                    loopTimer = setInterval(function () { pattern(kind); }, LOOP[kind] || 2200);
                 }
             } catch (error) {
                 console.log('Alarm belum bisa diputar:', error);
