@@ -146,8 +146,13 @@ document.addEventListener('DOMContentLoaded', function () {
         else preview(b.dataset.preview);
     }));
     document.addEventListener('meetalert:preview', (event) => {
+        const kind = event.detail && event.detail.kind;
         previewButtons.forEach((b) => {
-            const on = b.dataset.preview === event.detail;
+            const on = b.dataset.preview === kind;
+            // Cincin progres mengikuti lama suara; animasi diulang dari nol tiap kali diputar.
+            b.style.setProperty('--dur', (on ? event.detail.duration : 0) + 'ms');
+            b.classList.remove('is-playing');
+            if (on) { void b.offsetWidth; b.classList.add('is-playing'); }
             b.setAttribute('aria-pressed', String(on));
             b.setAttribute('aria-label', (on ? 'Hentikan ' : 'Dengarkan ') + b.dataset.label);
             b.querySelector('[data-icon-play]').hidden = on;

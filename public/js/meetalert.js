@@ -166,13 +166,17 @@
             Sound.stop();
             Sound.stopPreview();
             previewKind = kind;
-            document.dispatchEvent(new CustomEvent('meetalert:preview', { detail: kind }));
+            const announce = function (ms) {
+                document.dispatchEvent(new CustomEvent('meetalert:preview', { detail: { kind: kind, duration: ms } }));
+            };
             const done = function () { if (previewKind === kind) Sound.stopPreview(); };
             try {
                 if (kind === 'klasik') {
                     preview.onended = done;
                     await preview.play();
+                    announce(isFinite(preview.duration) ? preview.duration * 1000 : 3000);
                 } else {
+                    announce((LOOP[kind] || 2200) + 400);
                     const ctx = context();
                     previewBus = ctx.createGain();
                     previewBus.connect(ctx.destination);

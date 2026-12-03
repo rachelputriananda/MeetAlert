@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') - MeetAlert</title>
     <link rel="icon" href="/favicon.ico">
-    <link rel="stylesheet" href="/css/meetalert.css?v=8">
+    <link rel="stylesheet" href="/css/meetalert.css?v=9">
     @include('partials.pwa')
 </head>
 @php
@@ -147,7 +147,7 @@
         </div>
     </dialog>
 
-    <script src="/js/meetalert.js?v=6" defer></script>
+    <script src="/js/meetalert.js?v=7" defer></script>
     @stack('scripts')
 </body>
 </html>
