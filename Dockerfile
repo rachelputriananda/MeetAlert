@@ -10,7 +10,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-install -j"$(nproc)" pdo_sqlite zip intl bcmath gmp mbstring opcache \
     && rm -rf /var/lib/apt/lists/*
 
+# Apache Debian memetakan /icons/ ke ikon bawaannya; matikan supaya public/icons aplikasi terlayani.
 RUN a2enmod rewrite headers \
+    && sed -ri 's!^(\s*Alias /icons/)!#\1!' /etc/apache2/mods-available/alias.conf \
     && echo 'ServerName localhost' > /etc/apache2/conf-enabled/servername.conf \
     && sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     && sed -ri 's!AllowOverride None!AllowOverride All!g' /etc/apache2/apache2.conf \
