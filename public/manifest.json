@@ -2,7 +2,7 @@
     "name": "MeetAlert",
     "short_name": "MeetAlert",
     "id":"/dashboard",
-    "description": "Aplikasi pengingat jadwal dan kegiatan meeting",
+    "description": "Aplikasi pengingat jadwal dan kegiatan agenda",
     "start_url": "/dashboard",
     "scope": "/",
     "display": "standalone",

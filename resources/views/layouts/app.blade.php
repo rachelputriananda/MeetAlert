@@ -94,7 +94,7 @@
 
     <div class="ringing" id="ringing" role="alertdialog" aria-labelledby="ringingTitle" aria-describedby="ringingMsg" hidden>
         <div class="ringing-bell"><x-icon name="bell-ringing" :size="28" /></div>
-        <p class="ringing-title" id="ringingTitle">Waktunya meeting</p>
+        <p class="ringing-title" id="ringingTitle">Waktunya agenda</p>
         <p class="ringing-msg" id="ringingMsg" data-ringing-msg></p>
         <div class="ringing-acts">
             <button type="button" class="btn btn-light" data-ringing-stop><x-icon name="bell-slash" /> Matikan</button>
@@ -115,7 +115,7 @@
             </div>
             <div data-step="perms" hidden>
                 <h2 class="welcome-title">Izinkan MeetAlert membangunkan Anda</h2>
-                <p class="welcome-text">Dua izin ini dipakai untuk alarm meeting di perangkat ini.</p>
+                <p class="welcome-text">Dua izin ini dipakai untuk alarm agenda di perangkat ini.</p>
                 <ul class="perms">
                     <li class="perm" data-perm="push" data-state="off">
                         <span class="perm-icon"><x-icon name="device-mobile" :size="22" /></span>

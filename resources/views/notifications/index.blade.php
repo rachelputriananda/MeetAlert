@@ -60,7 +60,7 @@
         @if ($notifications->isEmpty())
             <div class="empty" style="border-top: 1px solid var(--rule);">
                 <strong>Belum ada pengingat.</strong>
-                <span>Pengingat muncul di sini saat waktu alarm sebuah meeting tiba.</span>
+                <span>Pengingat muncul di sini saat waktu alarm sebuah agenda tiba.</span>
             </div>
         @else
             <ul class="history">

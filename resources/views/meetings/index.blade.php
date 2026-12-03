@@ -19,7 +19,7 @@
     @if ($meetings->isEmpty())
         <div class="sheet empty">
             <strong>Belum ada kegiatan.</strong>
-            <span>Tulis meeting pertama Anda, lalu MeetAlert akan membunyikan alarm sebelum dimulai.</span>
+            <span>Tulis agenda pertama Anda, lalu MeetAlert akan membunyikan alarm sebelum dimulai.</span>
             <a class="btn btn-primary" href="{{ route('meetings.create') }}"><x-icon name="plus" /> Tulis agenda</a>
         </div>
     @else

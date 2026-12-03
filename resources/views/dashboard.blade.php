@@ -14,7 +14,7 @@
     <div class="sheet spread">
         <div class="spread-main">
             <section aria-labelledby="nextHeading">
-                <h2 class="sr-only" id="nextHeading">Meeting berikutnya</h2>
+                <h2 class="sr-only" id="nextHeading">Agenda berikutnya</h2>
                 <div id="nextSlot"></div>
             </section>
 

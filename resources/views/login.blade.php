@@ -4,7 +4,7 @@
 
 @section('content')
     <h1>Masuk</h1>
-    <p class="lead">Buka agenda meeting Anda.</p>
+    <p class="lead">Buka agenda Anda.</p>
 
     @if (session('success'))
         <div class="flash" role="status"><x-icon name="check-circle" /> <span>{{ session('success') }}</span></div>

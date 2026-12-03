@@ -15,7 +15,7 @@
                 <img src="/icons/icon-192.png" alt="" width="44" height="44">
                 MeetAlert
             </a>
-            <p class="auth-tag">Pengingat jadwal meeting menjadi lebih mudah dan teratur.</p>
+            <p class="auth-tag">Pengingat jadwal agenda menjadi lebih mudah dan teratur.</p>
 
             {{-- Contoh tampilan pita "Berikutnya" dari dalam aplikasi, ditandai sebagai contoh. --}}
             <div class="auth-preview" aria-hidden="true">

@@ -4,7 +4,7 @@
 
 @section('content')
     <h1>Daftar akun</h1>
-    <p class="lead">Satu akun untuk mencatat dan diingatkan jadwal meeting Anda.</p>
+    <p class="lead">Satu akun untuk mencatat dan diingatkan jadwal agenda Anda.</p>
 
     <div class="sheet auth-sheet">
         <form class="form" action="{{ route('register.process') }}" method="POST" data-busy="Membuat akun...">
