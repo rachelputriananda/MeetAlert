@@ -1,0 +1,416 @@
+// MeetAlert: menu, mesin suara alarm, dan spanduk alarm untuk semua halaman aplikasi.
+// Dulu kode ini tersalin di dashboard, daftar kegiatan, dan halaman notifikasi.
+(function () {
+    'use strict';
+
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+    // ---------- Menu (tombol dengan aria-controls) ----------
+    document.querySelectorAll('[data-menu-button]').forEach(function (button) {
+        const panel = document.getElementById(button.getAttribute('aria-controls'));
+        if (!panel) return;
+
+        function close() {
+            panel.hidden = true;
+            button.setAttribute('aria-expanded', 'false');
+        }
+
+        button.addEventListener('click', function (event) {
+            event.stopPropagation();
+            const open = panel.hidden;
+            panel.hidden = !open;
+            button.setAttribute('aria-expanded', String(open));
+            if (open) panel.querySelector('a, button')?.focus();
+        });
+        document.addEventListener('click', function (event) {
+            if (!panel.hidden && !panel.contains(event.target)) close();
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !panel.hidden) {
+                close();
+                button.focus();
+            }
+        });
+    });
+
+    // ---------- Mesin suara ----------
+    const KEY_ENABLED = 'meetAlertSoundEnabled';
+    const KEY_CHOICE = 'meetAlertSoundChoice';
+
+    let audioContext = null;
+    let loopTimer = null;
+    let ringing = false;
+    const classic = new Audio('/alarm2.mp3');
+    classic.loop = true;
+    const preview = new Audio('/alarm2.mp3');
+
+    function context() {
+        if (!audioContext) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) throw new Error('Browser tidak mendukung Web Audio API.');
+            audioContext = new Ctx();
+        }
+        if (audioContext.state !== 'running') audioContext.resume();
+        return audioContext;
+    }
+
+    function tone(freq, at, length, type, volume) {
+        const ctx = context();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const start = ctx.currentTime + at;
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(volume, start + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + length);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + length + 0.05);
+    }
+
+    function pattern(kind) {
+        if (kind === 'denting') {
+            tone(1046, 0, 0.9, 'sine', 0.20);
+            tone(1318, 0.05, 0.8, 'sine', 0.10);
+            tone(1567, 0.65, 0.9, 'sine', 0.17);
+            tone(1318, 1.15, 0.9, 'sine', 0.12);
+        } else if (kind === 'digital') {
+            tone(880, 0, 0.25, 'square', 0.09);
+            tone(1174, 0.35, 0.25, 'square', 0.09);
+            tone(880, 0.75, 0.25, 'square', 0.09);
+            tone(1174, 1.1, 0.4, 'square', 0.09);
+        } else if (kind === 'lembut') {
+            tone(523, 0, 0.9, 'sine', 0.16);
+            tone(659, 0.4, 0.9, 'sine', 0.13);
+            tone(784, 0.8, 1.1, 'sine', 0.12);
+            tone(659, 1.3, 1.0, 'sine', 0.10);
+        }
+    }
+
+    const Sound = {
+        enabled: function () { return localStorage.getItem(KEY_ENABLED) === 'true'; },
+        choice: function () { return localStorage.getItem(KEY_CHOICE) || 'klasik'; },
+        setChoice: function (kind) { localStorage.setItem(KEY_CHOICE, kind); },
+        enable: async function () {
+            const ctx = context();
+            if (ctx.state !== 'running') await ctx.resume();
+            localStorage.setItem(KEY_ENABLED, 'true');
+            startPolling();
+        },
+        preview: async function (kind) {
+            Sound.stop();
+            preview.pause();
+            preview.currentTime = 0;
+            if (kind === 'klasik') {
+                await preview.play();
+            } else {
+                pattern(kind);
+            }
+        },
+        start: async function () {
+            if (!Sound.enabled() || ringing) return;
+            ringing = true;
+            try {
+                const kind = Sound.choice();
+                if (kind === 'klasik') {
+                    await classic.play();
+                } else {
+                    pattern(kind);
+                    loopTimer = setInterval(function () { pattern(kind); }, 2200);
+                }
+            } catch (error) {
+                console.log('Alarm belum bisa diputar:', error);
+                ringing = false;
+            }
+        },
+        stop: function () {
+            classic.pause();
+            classic.currentTime = 0;
+            if (loopTimer) {
+                clearInterval(loopTimer);
+                loopTimer = null;
+            }
+            ringing = false;
+        }
+    };
+    window.MeetAlertSound = Sound;
+
+    // ---------- Notifikasi HP (Web Push) ----------
+    const body = document.body.dataset;
+
+    function vapidKey(base64) {
+        const padding = '='.repeat((4 - base64.length % 4) % 4);
+        const raw = atob((base64 + padding).replace(/-/g, '+').replace(/_/g, '/'));
+        return Uint8Array.from([...raw].map(function (c) { return c.charCodeAt(0); }));
+    }
+
+    async function saveSubscription(subscription) {
+        const response = await fetch(body.pushStore, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+            body: JSON.stringify(subscription.toJSON())
+        });
+        if (!response.ok) throw new Error('Server gagal menyimpan perangkat (HTTP ' + response.status + ').');
+    }
+
+    const Push = {
+        supported: function () {
+            return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+        },
+        // 'granted' | 'default' | 'denied' | 'unsupported'
+        permission: function () {
+            return Push.supported() ? Notification.permission : 'unsupported';
+        },
+        enable: async function () {
+            if (!Push.supported()) throw new Error('Browser ini belum mendukung notifikasi. Di iPhone, pasang MeetAlert ke Layar Utama dulu.');
+            if (!body.vapid) throw new Error('Kunci notifikasi server belum diatur. Hubungi admin.');
+            let permission = Notification.permission;
+            if (permission === 'default') permission = await Notification.requestPermission();
+            if (permission !== 'granted') throw new Error('Izin notifikasi ditolak. Buka pengaturan situs di browser untuk mengizinkan.');
+            await navigator.serviceWorker.register('/service-worker.js');
+            const registration = await navigator.serviceWorker.ready;
+            let subscription = await registration.pushManager.getSubscription();
+            if (!subscription) {
+                subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidKey(body.vapid) });
+            }
+            await saveSubscription(subscription);
+        },
+        // true bila perangkat ini sudah terdaftar; sekalian disimpan ulang ke akun yang sedang masuk.
+        check: async function () {
+            if (Push.permission() !== 'granted') return false;
+            const registration = await navigator.serviceWorker.ready;
+            const subscription = await registration.pushManager.getSubscription();
+            if (!subscription) return false;
+            await saveSubscription(subscription);
+            return true;
+        }
+    };
+    window.MeetAlertPush = Push;
+
+    // ---------- Status Google Calendar (profil dan navigasi) ----------
+    const Google = {
+        load: async function (fresh) {
+            const response = await fetch(body.googleStatus + (fresh ? '?fresh=1' : ''), {
+                headers: { 'Accept': 'application/json' }, credentials: 'same-origin', cache: 'no-store'
+            });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+        },
+        paint: function (status) {
+            document.querySelectorAll('[data-google-status]').forEach(function (el) {
+                el.dataset.state = status ? (status.connected ? 'on' : 'off') : 'unknown';
+                const text = el.querySelector('[data-google-text]');
+                if (text) text.textContent = status ? (status.connected ? 'Terhubung' : 'Tidak terhubung') : 'Belum diperiksa';
+                const reason = el.querySelector('[data-google-reason]');
+                if (reason) reason.textContent = status ? status.reason : 'Status belum bisa diperiksa. Coba lagi.';
+            });
+        },
+        refresh: async function (fresh) {
+            try {
+                const status = await Google.load(fresh);
+                Google.paint(status);
+                return status;
+            } catch (error) {
+                Google.paint(null);
+                return null;
+            }
+        }
+    };
+    window.MeetAlertGoogle = Google;
+    if (body.googleStatus && document.querySelector('[data-google-status]')) Google.refresh(false);
+
+    // ---------- Saat aplikasi dibuka: tawaran Google Calendar (sekali) lalu izin perangkat ----------
+    const welcome = document.getElementById('welcome');
+    if (welcome && typeof welcome.showModal === 'function') {
+        const askedKey = 'meetAlertGoogleAsked:' + body.user;
+        const steps = {
+            google: welcome.querySelector('[data-step="google"]'),
+            perms: welcome.querySelector('[data-step="perms"]')
+        };
+
+        function permsPending() {
+            return Push.permission() !== 'granted' || !Sound.enabled();
+        }
+
+        function paintPerms() {
+            const push = Push.permission();
+            const pushRow = welcome.querySelector('[data-perm="push"]');
+            const soundRow = welcome.querySelector('[data-perm="sound"]');
+            const pushText = {
+                granted: 'Sudah diizinkan.',
+                default: 'Supaya pengingat tetap masuk walau aplikasi ditutup.',
+                denied: 'Diblokir. Buka pengaturan situs di browser, lalu izinkan Notifikasi.',
+                unsupported: 'Belum didukung di sini. Di iPhone, pasang MeetAlert ke Layar Utama dulu.'
+            }[push];
+            pushRow.dataset.state = push === 'granted' ? 'on' : 'off';
+            pushRow.querySelector('[data-perm-text]').textContent = pushText;
+            pushRow.querySelector('button').hidden = push !== 'default';
+            soundRow.dataset.state = Sound.enabled() ? 'on' : 'off';
+            soundRow.querySelector('[data-perm-text]').textContent = Sound.enabled()
+                ? 'Sudah aktif di perangkat ini.'
+                : 'Supaya alarm berbunyi saat halaman MeetAlert terbuka.';
+            soundRow.querySelector('button').hidden = Sound.enabled();
+        }
+
+        function show(step) {
+            steps.google.hidden = step !== 'google';
+            steps.perms.hidden = step !== 'perms';
+            if (step === 'perms') paintPerms();
+            if (!welcome.open) welcome.showModal();
+            const first = welcome.querySelector('[data-step="' + step + '"] .btn-primary:not([hidden])');
+            if (first) first.focus();
+        }
+
+        function nextAfterGoogle() {
+            localStorage.setItem(askedKey, 'yes');
+            if (permsPending() && !sessionStorage.getItem('meetAlertPermsLater')) show('perms');
+            else welcome.close();
+        }
+
+        welcome.querySelector('[data-google-connect]').addEventListener('click', function () {
+            localStorage.setItem(askedKey, 'yes');
+        });
+        welcome.querySelector('[data-google-later]').addEventListener('click', nextAfterGoogle);
+
+        welcome.querySelector('[data-perm="push"] button').addEventListener('click', async function (event) {
+            const button = event.currentTarget;
+            button.disabled = true;
+            try {
+                await Push.enable();
+            } catch (error) {
+                welcome.querySelector('[data-perm="push"] [data-perm-text]').textContent = error.message;
+                button.disabled = false;
+                return;
+            }
+            button.disabled = false;
+            paintPerms();
+        });
+        welcome.querySelector('[data-perm="sound"] button').addEventListener('click', async function (event) {
+            const button = event.currentTarget;
+            button.disabled = true;
+            try {
+                await Sound.enable();
+            } catch (error) {
+                welcome.querySelector('[data-perm="sound"] [data-perm-text]').textContent = 'Gagal mengaktifkan suara. Coba ketuk lagi.';
+            }
+            button.disabled = false;
+            paintPerms();
+        });
+        welcome.querySelector('[data-perms-done]').addEventListener('click', function () {
+            if (permsPending()) sessionStorage.setItem('meetAlertPermsLater', 'yes');
+            welcome.close();
+        });
+        // Escape = "nanti": tawaran Google tidak muncul lagi, izin ditanyakan lagi saat aplikasi dibuka berikutnya.
+        welcome.addEventListener('cancel', function () {
+            if (!steps.google.hidden) localStorage.setItem(askedKey, 'yes');
+            sessionStorage.setItem('meetAlertPermsLater', 'yes');
+        });
+
+        if (body.hasGoogle !== '1' && !localStorage.getItem(askedKey)) {
+            show('google');
+        } else if (permsPending() && !sessionStorage.getItem('meetAlertPermsLater')) {
+            show('perms');
+        }
+    }
+
+    // ---------- Spanduk alarm ----------
+    const banner = document.getElementById('ringing');
+    const checkUrl = document.body.dataset.checkAlarm;
+    let current = [];
+    let checking = false;
+    let pollTimer = null;
+
+    function showBanner(items) {
+        if (!banner) return;
+        current = items;
+        if (!items.length) {
+            banner.hidden = true;
+            return;
+        }
+        banner.querySelector('[data-ringing-msg]').textContent =
+            items.length > 1
+                ? items[0].message + ' (dan ' + (items.length - 1) + ' pengingat lain)'
+                : items[0].message;
+        if (banner.hidden) {
+            banner.hidden = false;
+            banner.querySelector('[data-ringing-stop]').focus({ preventScroll: true });
+        }
+    }
+
+    async function act(kind) {
+        const buttons = banner.querySelectorAll('button');
+        buttons.forEach(function (b) { b.disabled = true; });
+        try {
+            await Promise.all(current.map(function (item) {
+                return fetch('/notifications/' + item.id + '/' + kind, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'text/html' }
+                });
+            }));
+            Sound.stop();
+            showBanner([]);
+        } catch (error) {
+            banner.querySelector('[data-ringing-msg]').textContent =
+                'Gagal menghubungi server. Periksa koneksi lalu coba lagi.';
+        } finally {
+            buttons.forEach(function (b) { b.disabled = false; });
+        }
+    }
+
+    if (banner) {
+        banner.querySelector('[data-ringing-stop]').addEventListener('click', function () { act('matikan'); });
+        banner.querySelector('[data-ringing-snooze]').addEventListener('click', function () { act('tunda'); });
+    }
+
+    async function check() {
+        if (checking || !checkUrl || document.hidden) return;
+        checking = true;
+        try {
+            const response = await fetch(checkUrl, {
+                headers: { 'Accept': 'application/json' },
+                cache: 'no-store',
+                credentials: 'same-origin'
+            });
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const items = await response.json();
+            showBanner(items);
+            if (items.length) {
+                await Sound.start();
+            } else {
+                Sound.stop();
+            }
+        } catch (error) {
+            console.log('Pemeriksaan alarm gagal:', error);
+        } finally {
+            checking = false;
+        }
+    }
+
+    function startPolling() {
+        if (!checkUrl) return;
+        clearInterval(pollTimer);
+        check();
+        // Suara aktif: periksa tiap 3 detik seperti sebelumnya. Tanpa suara cukup tiap 20 detik untuk spanduk.
+        pollTimer = setInterval(check, Sound.enabled() ? 3000 : 20000);
+    }
+
+    if (checkUrl) {
+        startPolling();
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) check();
+        });
+    }
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', function (event) {
+            if (event.data && event.data.type === 'MEETALERT_ALARM') {
+                Sound.start();
+                check();
+            }
+        });
+    }
+})();

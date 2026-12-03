@@ -1,0 +1,42 @@
+# MeetAlert production stack for Coolify.
+#
+# Coolify: Build Pack "Docker Compose", Docker Compose Location "/docker-compose.coolify.yml", branch "main".
+# Domain only for service "app": https://meetalert.zafii.tech
+# Optional env in Coolify: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET (Google Calendar).
+# APP_KEY and VAPID keys are generated once on the "storage" volume; do not delete that volume.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - APP_NAME=MeetAlert
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_URL=${APP_URL:-https://meetalert.zafii.tech}
+      - APP_LOCALE=id
+      - LOG_CHANNEL=stderr
+      - LOG_LEVEL=${LOG_LEVEL:-warning}
+      - DB_CONNECTION=sqlite
+      - DB_DATABASE=/var/www/html/storage/app/db/database.sqlite
+      - SESSION_DRIVER=file
+      - SESSION_SECURE_COOKIE=true
+      - CACHE_STORE=file
+      - QUEUE_CONNECTION=sync
+      - VAPID_SUBJECT=${VAPID_SUBJECT:-https://meetalert.zafii.tech}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-https://meetalert.zafii.tech/auth/google/callback}
+    volumes:
+      - storage:/var/www/html/storage
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    mem_limit: 384m
+
+volumes:
+  storage:

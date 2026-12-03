@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sedang offline - MeetAlert</title>
+    <meta name="theme-color" content="#873b50">
+    <link rel="manifest" href="/manifest.json">
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            box-sizing: border-box;
+            background: #f3dfe4;
+            color: #2b1d22;
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            text-align: center;
+        }
+        main { max-width: 360px; padding: 32px 24px; background: #fff5f6; border: 1px solid #e3b6c2; border-radius: 4px; }
+        img { width: 88px; height: 88px; border-radius: 20px; }
+        h1 { font-size: 1.35rem; margin: 20px 0 8px; }
+        p { margin: 0 0 24px; line-height: 1.5; color: #5e3d48; }
+        button {
+            min-height: 44px;
+            padding: 0 24px;
+            border: 0;
+            border-radius: 10px;
+            background: #873b50;
+            color: #fff;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:focus-visible { outline: 3px solid #873b50; outline-offset: 2px; }
+    </style>
+</head>
+<body>
+    <main>
+        <img src="/icons/icon-192.png" alt="">
+        <h1>Kamu sedang offline</h1>
+        <p>MeetAlert butuh internet untuk memuat jadwal. Notifikasi pengingat tetap masuk begitu koneksi kembali.</p>
+        <button type="button" onclick="location.reload()">Coba lagi</button>
+    </main>
+</body>
+</html>
