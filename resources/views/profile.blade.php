@@ -12,10 +12,26 @@
 
     <div class="profile">
         <section class="sheet sheet-pad profile-id" aria-label="Akun">
-            <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
-            <div>
+            @include('partials.avatar', ['size' => 72])
+            <div class="profile-id-text">
                 <p class="profile-name">{{ auth()->user()->name }}</p>
                 <p class="profile-mail">{{ auth()->user()->email }}</p>
+                <div class="profile-photo-acts">
+                    <form method="POST" action="{{ route('profile.photo') }}" enctype="multipart/form-data" id="photoForm">
+                        @csrf
+                        <label class="btn btn-quiet btn-sm" for="photoInput"><x-icon name="camera" :size="18" /> {{ auth()->user()->avatar_path ? 'Ganti foto' : 'Pasang foto' }}</label>
+                        <input class="sr-only" type="file" id="photoInput" name="photo" accept="image/jpeg,image/png,image/webp">
+                    </form>
+                    @if (auth()->user()->avatar_path)
+                        <form method="POST" action="{{ route('profile.photo.destroy') }}"
+                              data-confirm="Hapus foto profil?" data-confirm-text="Foto diganti kembali dengan inisial nama Anda." data-confirm-ok="Hapus">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger btn-sm" aria-label="Hapus foto profil"><x-icon name="trash" :size="18" /></button>
+                        </form>
+                    @endif
+                </div>
+                @error('photo')<p class="error" style="margin-top: 8px; color: var(--danger); font-weight: 600; font-size: 14px;">{{ $message }}</p>@enderror
             </div>
         </section>
 
@@ -55,7 +71,7 @@
             </ul>
         </section>
 
-        <form method="POST" action="{{ route('logout') }}">
+        <form method="POST" action="{{ route('logout') }}" data-confirm="Keluar dari akun?" data-confirm-text="Anda perlu masuk lagi untuk melihat agenda dan menerima alarm di perangkat ini." data-confirm-ok="Keluar" data-confirm-busy="Keluar..." data-confirm-icon="logout">
             @csrf
             <button type="submit" class="btn btn-danger"><x-icon name="sign-out" :size="18" /> Keluar dari akun</button>
         </form>
@@ -65,6 +81,30 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    // Foto profil: diperkecil di perangkat (maks. 512px, JPEG) lalu langsung dikirim.
+    const photoInput = document.getElementById('photoInput');
+    photoInput.addEventListener('change', async function () {
+        const file = photoInput.files[0];
+        if (!file) return;
+        const label = document.querySelector('label[for="photoInput"]');
+        label.lastChild.textContent = ' Mengunggah...';
+        try {
+            const bitmap = await createImageBitmap(file);
+            const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(bitmap.width * scale);
+            canvas.height = Math.round(bitmap.height * scale);
+            canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86));
+            const transfer = new DataTransfer();
+            transfer.items.add(new File([blob], 'foto.jpg', { type: 'image/jpeg' }));
+            photoInput.files = transfer.files;
+        } catch (error) {
+            // Browser lama: kirim berkas asli, server tetap membatasi 4 MB.
+        }
+        document.getElementById('photoForm').submit();
+    });
+
     const Push = window.MeetAlertPush, Sound = window.MeetAlertSound, Google = window.MeetAlertGoogle;
 
     const recheck = document.getElementById('googleRecheck');

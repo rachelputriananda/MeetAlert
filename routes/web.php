@@ -66,6 +66,9 @@ Route::middleware('auth')->group(function () {
 
     // Profil: identitas, status Google Calendar, izin perangkat
     Route::view('/profil', 'profile')->name('profile');
+    Route::post('/profil/foto', [\App\Http\Controllers\ProfileController::class, 'updatePhoto'])->name('profile.photo');
+    Route::delete('/profil/foto', [\App\Http\Controllers\ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
+    Route::get('/foto/{user}', [\App\Http\Controllers\ProfileController::class, 'photo'])->name('profile.photo.show');
 
     // Notifikasi
     Route::get('/notifications', [MeetingNotificationController::class, 'index'])

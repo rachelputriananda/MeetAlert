@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') - MeetAlert</title>
     <link rel="icon" href="/favicon.ico">
-    <link rel="stylesheet" href="/css/meetalert.css?v=10">
+    <link rel="stylesheet" href="/css/meetalert.css?v=13">
     @include('partials.pwa')
 </head>
 @php
@@ -46,7 +46,7 @@
 
             <div class="rail-foot">
                 <a class="rail-link rail-profile" href="{{ route('profile') }}" aria-current="{{ $current('profile') }}">
-                    <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+                    @include('partials.avatar', ['size' => 34])
                     <span class="rail-profile-text">
                         <span class="rail-profile-name">{{ auth()->user()->name }}</span>
                         <span class="gstatus" data-google-status data-state="unknown">
@@ -54,7 +54,7 @@
                         </span>
                     </span>
                 </a>
-                <form method="POST" action="{{ route('logout') }}">
+                <form method="POST" action="{{ route('logout') }}" data-confirm="Keluar dari akun?" data-confirm-text="Anda perlu masuk lagi untuk melihat agenda dan menerima alarm di perangkat ini." data-confirm-ok="Keluar" data-confirm-busy="Keluar..." data-confirm-icon="logout">
                     @csrf
                     <button type="submit" class="rail-link"><x-icon name="sign-out" /> Keluar</button>
                 </form>
@@ -88,7 +88,14 @@
         <a class="tab-write" href="{{ route('meetings.create') }}" aria-label="Tulis agenda"><x-icon name="plus" :size="26" /></a>
         <a class="tab" href="{{ route('notifications.index') }}" aria-current="{{ $current('notifications.*') }}"><x-icon name="bell" :size="22" />Alarm</a>
         <a class="tab tab-profile" href="{{ route('profile') }}" aria-current="{{ $current('profile') }}">
-            <span class="tab-avatar"><x-icon name="user-circle" :size="22" /><span class="gdot" data-google-status data-state="unknown" aria-hidden="true"></span></span>Profil
+            <span class="tab-avatar">
+                @if (auth()->user()->avatarUrl())
+                    @include('partials.avatar', ['size' => 28, 'class' => 'tab-photo'])
+                @else
+                    <x-icon name="user-circle" :size="22" />
+                @endif
+                <span class="gdot" data-google-status data-state="unknown" aria-hidden="true"></span>
+            </span>Profil
         </a>
     </nav>
 
@@ -138,7 +145,10 @@
     @endunless
 
     <dialog class="confirm" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
-        <div class="confirm-icon"><x-icon name="trash" :size="24" /></div>
+        <div class="confirm-icon">
+            <span data-confirm-icon="trash"><x-icon name="trash" :size="24" /></span>
+            <span data-confirm-icon="logout" hidden><x-icon name="sign-out" :size="24" /></span>
+        </div>
         <h2 class="welcome-title" id="confirmTitle"></h2>
         <p class="welcome-text" id="confirmText"></p>
         <div class="welcome-acts">
@@ -147,7 +157,7 @@
         </div>
     </dialog>
 
-    <script src="/js/meetalert.js?v=7" defer></script>
+    <script src="/js/meetalert.js?v=8" defer></script>
     @stack('scripts')
 </body>
 </html>

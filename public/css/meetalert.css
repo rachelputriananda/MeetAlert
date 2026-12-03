@@ -212,10 +212,10 @@ button:disabled { cursor: not-allowed; }
     background:
         linear-gradient(var(--rule-strong), var(--rule-strong)) left top / calc(50% - 63px) 1px no-repeat,
         linear-gradient(var(--rule-strong), var(--rule-strong)) right top / calc(50% - 63px) 1px no-repeat,
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 44'%3E%3Cpath d='M0 0H14C26 0 27 5 30 12A36 36 0 0 0 98 12C101 5 102 0 114 0H128V44H0Z' fill='%23fffafb'/%3E%3Cpath d='M0 .5H14C26 .5 27 5 30 12A36 36 0 0 0 98 12C101 5 102 .5 114 .5H128' fill='none' stroke='%23e3b6c2'/%3E%3C/svg%3E") center top / 128px 44px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 52'%3E%3Cpath d='M0 0H12C22 0 25 7 28.9 16A36 36 0 0 0 99.1 16C103 7 106 0 116 0H128V52H0Z' fill='%23fffafb'/%3E%3Cpath d='M0 .5H12C22 .5 25 7 28.9 16A36 36 0 0 0 99.1 16C103 7 106 .5 116 .5H128' fill='none' stroke='%23e3b6c2'/%3E%3C/svg%3E") center top / 128px 52px no-repeat,
         linear-gradient(var(--sheet), var(--sheet)) left top / calc(50% - 63px) 100% no-repeat,
         linear-gradient(var(--sheet), var(--sheet)) right top / calc(50% - 63px) 100% no-repeat,
-        linear-gradient(var(--sheet), var(--sheet)) center 43px / 128px 100% no-repeat;
+        linear-gradient(var(--sheet), var(--sheet)) center 51px / 128px 100% no-repeat;
 }
 .tab {
     display: grid; justify-items: center; gap: 2px;
@@ -231,8 +231,8 @@ button:disabled { cursor: not-allowed; }
 .tab-write {
     justify-self: center; align-self: start;
     display: grid; place-items: center;
-    /* Pusat tombol sedikit di atas tepi bilah, mengambang di dalam cekungan. */
-    width: 60px; height: 60px; margin-top: -34px; border-radius: 50%;
+    /* Pusat tombol 8px di bawah tepi bilah, duduk dalam cekungan dengan celah 6px. */
+    width: 60px; height: 60px; margin-top: -26px; border-radius: 50%;
     background: var(--accent); color: #fff;
     box-shadow: 0 6px 14px rgba(92, 34, 52, 0.3);
     transition: transform .15s var(--ease), background-color .15s var(--ease);
@@ -787,3 +787,28 @@ select.input { appearance: none; padding-right: 40px; background: #fff url("data
     animation: ring-progress var(--dur, 2s) linear forwards;
 }
 @keyframes ring-progress { to { --p: 100%; } }
+
+/* Foto profil */
+.avatar-img { object-fit: cover; border-radius: 50%; display: block; flex: none; }
+.profile-id { align-items: center; }
+.profile-id .avatar { width: 72px; height: 72px; }
+.profile-id-text { min-width: 0; }
+.profile-photo-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.profile-photo-acts form { margin: 0; }
+.profile-photo-acts .btn-danger { width: 40px; padding: 0; }
+.tab-avatar .tab-photo { width: 28px; height: 28px; margin: 0 8px; box-shadow: 0 0 0 2px var(--sheet); }
+.tab[aria-current="page"] .tab-photo { box-shadow: 0 0 0 2px var(--accent); }
+.rail-profile .avatar-img { box-shadow: 0 0 0 2px var(--on-cover); }
+
+/* Modal konfirmasi: nada per aksi + putaran loading di tombol */
+.confirm-icon span { display: grid; place-items: center; }
+.confirm[data-tone="logout"] .confirm-icon { background: var(--tint); color: var(--cover); }
+.confirm[data-tone="logout"] .btn-danger-solid { background: var(--accent); }
+.confirm[data-tone="logout"] .btn-danger-solid:hover { background: var(--accent-hover); }
+.spinner {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff;
+    animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; } }

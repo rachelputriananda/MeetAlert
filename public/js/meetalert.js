@@ -234,6 +234,11 @@
             confirmBox.querySelector('#confirmText').textContent = form.dataset.confirmText || '';
             okButton.textContent = form.dataset.confirmOk || 'Lanjutkan';
             okButton.disabled = false;
+            const icon = form.dataset.confirmIcon || 'trash';
+            confirmBox.dataset.tone = icon;
+            confirmBox.querySelectorAll('[data-confirm-icon]').forEach(function (el) {
+                el.hidden = el.dataset.confirmIcon !== icon;
+            });
             confirmBox.showModal();
             confirmBox.querySelector('[data-confirm-cancel]').focus();
         }, true);
@@ -241,14 +246,16 @@
         okButton.addEventListener('click', function () {
             if (!pending) return;
             okButton.disabled = true;
-            okButton.textContent = 'Menghapus...';
+            confirmBox.querySelector('[data-confirm-cancel]').disabled = true;
+            okButton.innerHTML = '<span class="spinner" aria-hidden="true"></span>';
+            okButton.append(pending.dataset.confirmBusy || 'Menghapus...');
             pending.dataset.confirmed = '1';
             pending.requestSubmit ? pending.requestSubmit() : pending.submit();
         });
         confirmBox.querySelector('[data-confirm-cancel]').addEventListener('click', function () { confirmBox.close(); });
         // Klik di luar kotak = batal.
         confirmBox.addEventListener('click', function (event) { if (event.target === confirmBox) confirmBox.close(); });
-        confirmBox.addEventListener('close', function () { pending = null; });
+        confirmBox.addEventListener('close', function () { pending = null; confirmBox.querySelector('[data-confirm-cancel]').disabled = false; });
     }
 
     // ---------- Notifikasi HP (Web Push) ----------
