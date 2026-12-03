@@ -5,25 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>@yield('title') - MeetAlert</title>
     <link rel="icon" href="/favicon.ico">
-    <link rel="stylesheet" href="/css/meetalert.css?v=17">
+    <link rel="stylesheet" href="/css/meetalert.css?v=18">
     @include('partials.pwa')
 </head>
 <body>
-    <div class="auth">
+    <div class="auth auth-{{ $variant ?? 'login' }}">
         <header class="cover auth-cover">
-            <a class="brand" href="{{ route('login') }}">
-                <img src="/icons/icon-192.png" alt="" width="44" height="44">
-                MeetAlert
+            <span class="auth-ring" aria-hidden="true"></span>
+            <a class="auth-brand" href="{{ route('login') }}">
+                <span class="auth-logo"><img src="/icons/icon-192.png" alt="" width="48" height="48"></span>
+                <span class="auth-brand-text">
+                    <span class="auth-name">MeetAlert</span>
+                    <span class="auth-by">Pengingat agenda kantor</span>
+                </span>
             </a>
-            <p class="auth-tag">Pengingat jadwal agenda menjadi lebih mudah dan teratur.</p>
+            <div class="auth-hello">
+                <p class="auth-kicker">@yield('kicker')</p>
+                <p class="auth-headline">@yield('headline')</p>
+            </div>
 
-            {{-- Contoh tampilan pita "Berikutnya" dari dalam aplikasi, ditandai sebagai contoh. --}}
+            {{-- Contoh tampilan pita "Berikutnya" dari dalam aplikasi (desktop saja), ditandai sebagai contoh. --}}
             <div class="auth-preview" aria-hidden="true">
                 <div class="next">
                     <span class="next-line"><span class="next-time num">09.00</span><span class="next-until">dalam 25 menit</span></span>
                     <span class="next-title">Rapat mingguan tim</span>
                 </div>
-                <p class="auth-tag" style="font-size: 13px;">Contoh tampilan</p>
+                <p class="auth-by">Contoh tampilan</p>
             </div>
         </header>
 

@@ -635,36 +635,6 @@ select.input { appearance: none; padding-right: 40px; background: #fff url("data
 @keyframes ring { 0%, 60%, 100% { transform: rotate(0); } 10% { transform: rotate(14deg); } 25% { transform: rotate(-12deg); } 40% { transform: rotate(8deg); } 50% { transform: rotate(-4deg); } }
 @keyframes drop { from { transform: translateY(-16px); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* ---------- Masuk / daftar: sampul terbuka ---------- */
-
-/* Satu layar, tanpa gulir. Bila layar terlalu pendek, hanya kolom formulir yang bisa digulir. */
-.auth { height: 100dvh; overflow: hidden; display: grid; }
-.auth-cover { padding: 28px 24px 30px; display: grid; gap: 14px; align-content: start; }
-.auth-cover .brand { font-size: 22px; }
-.auth-cover .brand img { width: 44px; height: 44px; border-radius: 12px; }
-.auth-tag { font-size: 15px; color: var(--on-cover-2); max-width: 34ch; }
-.auth-page {
-    display: grid; align-content: center; justify-items: center;
-    min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-    padding: 32px 20px 48px;
-    background: var(--ground);
-}
-.auth-form { width: 100%; max-width: 400px; }
-.auth-form h1 { font-size: 28px; font-weight: 750; letter-spacing: -0.02em; }
-.auth-form h1 { margin: 0 0 18px; }
-.auth-alt { margin-top: 14px; color: var(--ink-2); font-size: 15px; text-align: center; }
-.auth-alt + .auth-alt { margin-top: 6px; }
-.auth-sheet { padding: 24px; }
-.auth-preview { display: none; }
-
-@media (min-width: 900px) {
-    .auth { grid-template-columns: minmax(320px, 0.9fr) 1.1fr; grid-template-rows: minmax(0, 1fr); }
-    .auth-cover { padding: 48px 44px; align-content: space-between; }
-    .auth-preview { display: grid; gap: 10px; max-width: 420px; }
-    .auth-preview .next { background: rgba(255, 245, 246, 0.96); color: var(--ink); }
-    .auth-page { padding: 20px 48px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
@@ -684,22 +654,6 @@ select.input { appearance: none; padding-right: 40px; background: #fff url("data
     .chip { flex: none; }
 }
 
-@media (max-width: 899.98px) {
-    .auth { grid-template-rows: auto minmax(0, 1fr); }
-    .auth-cover { padding: 12px 20px; padding-top: max(12px, env(safe-area-inset-top)); }
-    .auth-cover .brand { font-size: 20px; }
-    .auth-cover .brand img { width: 36px; height: 36px; border-radius: 10px; }
-    .auth-cover > .auth-tag { display: none; }
-    .auth-page { display: flex; flex-direction: column; align-items: center; padding: 12px 20px max(20px, env(safe-area-inset-bottom)); }
-    .auth-form { margin-block: auto; } /* tengah vertikal, tetap aman bila layar terlalu pendek */
-    .auth-form h1 { font-size: 24px; margin-bottom: 12px; }
-    .auth-sheet { padding: 14px 16px; }
-    .auth-sheet .input { min-height: 42px; padding-top: 8px; padding-bottom: 8px; }
-    .auth-sheet .field { gap: 4px; }
-    .auth-sheet .form { gap: 10px; }
-    .auth-sheet .or-line { margin: 12px 0; }
-    .auth-alt { margin-top: 10px; }
-}
 
 /* ---------- Profil & status Google Calendar ---------- */
 
@@ -916,4 +870,90 @@ a.user-row:hover { background: var(--tint-2); }
     .stat-value:not(.stat-value-sm) { font-size: 26px; }
     .admin-user-head { gap: 12px; }
     .admin-tabs, .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+}
+
+/* ---------- Masuk / daftar: sampul melengkung (referensi Timiva) ---------- */
+
+.auth { height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--ground); }
+.auth-cover {
+    overflow: hidden; display: grid; gap: 22px; align-content: start;
+    padding: max(22px, env(safe-area-inset-top)) 24px 30px;
+    border-radius: 0 0 34px 34px;
+}
+.auth-ring {
+    position: absolute; top: -90px; right: -110px; width: 300px; height: 300px; border-radius: 50%;
+    border: 46px solid rgba(255, 216, 225, 0.10); pointer-events: none;
+}
+.auth-brand { position: relative; display: flex; align-items: center; gap: 14px; color: var(--on-cover); text-decoration: none; }
+.auth-logo { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 18px; background: #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18); flex: none; }
+.auth-logo img { width: 48px; height: 48px; border-radius: 12px; }
+.auth-brand-text { display: grid; line-height: 1.2; }
+.auth-name { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+.auth-by { font-size: 14px; color: var(--on-cover-2); }
+.auth-hello { position: relative; display: grid; gap: 4px; }
+.auth-kicker { font-size: 16px; font-weight: 600; color: var(--on-cover-2); }
+.auth-headline { font-size: 30px; font-weight: 800; line-height: 1.15; letter-spacing: -0.025em; color: #fff; max-width: 16ch; text-wrap: balance; }
+.auth-preview { display: none; }
+
+.auth-page {
+    min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 24px 24px max(20px, env(safe-area-inset-bottom));
+}
+.auth-form { width: 100%; max-width: 420px; margin-block: auto; } /* tengah vertikal, tetap aman bila layar pendek */
+.auth-form h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 18px; }
+.auth-form .flash { margin-bottom: 16px; }
+.auth-fields { gap: 18px; }
+
+/* Kolom berikon dengan label di garis tepi */
+.ofield { position: relative; display: grid; gap: 4px; }
+.ofield > label {
+    position: absolute; z-index: 1; top: 0; left: 44px; transform: translateY(-50%);
+    padding: 0 6px; font-size: 13px; font-weight: 700; color: var(--accent); line-height: 1.2;
+    background: linear-gradient(to bottom, var(--ground) 50%, #fff 50%);
+}
+.ofield-icon { position: absolute; z-index: 1; left: 18px; top: 26px; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+.ofield .input { min-height: 52px; padding-left: 50px; border-radius: 18px; border-color: var(--rule-strong); }
+.ofield .input:focus { border-color: var(--accent); }
+.ofield:focus-within .ofield-icon { color: var(--accent); }
+.ofield .password .btn-icon { min-height: 50px; }
+.ofield .error { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; font-weight: 600; color: var(--danger); }
+
+.btn-lg { min-height: 52px; font-size: 16px; font-weight: 700; border-radius: 18px; }
+.auth-fields .btn-primary { margin-top: 4px; box-shadow: 0 10px 22px rgba(135, 59, 80, 0.28); }
+.auth-form .btn-google { border-color: var(--rule-strong); }
+.auth-form .or-line { margin: 16px 0; }
+.auth-alt { margin-top: 16px; color: var(--ink-2); font-size: 15px; text-align: center; }
+.auth-legal { margin-top: 6px; font-size: 13px; }
+
+/* Layar pendek (HP kecil, daftar): sapaan disembunyikan supaya formulir tetap muat satu layar. */
+@media (max-width: 899.98px) and (max-height: 760px) {
+    .auth-register .auth-hello { display: none; }
+    .auth-register .auth-cover { padding-bottom: 20px; }
+}
+@media (max-width: 899.98px) and (max-height: 700px) {
+    .auth-hello { gap: 2px; }
+    .auth-headline { font-size: 24px; }
+    .auth-cover { gap: 16px; padding-bottom: 22px; }
+    .auth-logo { width: 52px; height: 52px; border-radius: 16px; }
+    .auth-logo img { width: 40px; height: 40px; }
+    .auth-page { padding-top: 16px; }
+    .auth-form h1 { font-size: 22px; margin-bottom: 14px; }
+    .auth-fields { gap: 14px; }
+    .ofield .input, .btn-lg { min-height: 48px; }
+    .ofield-icon { top: 24px; }
+    .ofield .password .btn-icon { min-height: 46px; }
+    .auth-form .or-line { margin: 12px 0; }
+    .auth-alt { margin-top: 10px; }
+}
+
+@media (min-width: 900px) {
+    .auth { grid-template-columns: minmax(360px, 0.9fr) 1.1fr; grid-template-rows: minmax(0, 1fr); }
+    .auth-cover { border-radius: 0 40px 40px 0; padding: 48px 48px; align-content: space-between; grid-template-rows: auto 1fr auto; }
+    .auth-hello { align-self: center; }
+    .auth-headline { font-size: 44px; }
+    .auth-ring { width: 460px; height: 460px; top: -140px; right: -170px; border-width: 70px; }
+    .auth-preview { display: grid; gap: 10px; max-width: 420px; }
+    .auth-preview .next { background: rgba(255, 245, 246, 0.96); color: var(--ink); }
+    .auth-page { padding: 24px 48px; }
 }
