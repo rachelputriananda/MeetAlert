@@ -1,6 +1,6 @@
 // Naikkan versi tiap kali aset di STATIC_FILES berubah. Activate menghapus cache lama,
 // termasuk v3 yang sempat menyimpan halaman pribadi (dashboard, data meeting).
-const CACHE_NAME = 'meetalert-v6';
+const CACHE_NAME = 'meetalert-v7';
 
 // Hanya aset publik. Halaman yang butuh login dan JSON tidak pernah
 // disimpan, supaya data tidak tertinggal di perangkat setelah logout
