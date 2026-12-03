@@ -6,6 +6,7 @@
 
 @section('content')
     <h1>Masuk akun</h1>
+    <p class="auth-sub">Silakan masukkan email dan password akun Anda.</p>
 
     @if (session('success'))
         <div class="flash" role="status"><x-icon name="check-circle" /> <span>{{ session('success') }}</span></div>

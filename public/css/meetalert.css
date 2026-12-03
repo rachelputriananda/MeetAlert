@@ -902,26 +902,21 @@ a.user-row:hover { background: var(--tint-2); }
 }
 .auth-form { width: 100%; max-width: 420px; margin-block: auto; } /* tengah vertikal, tetap aman bila layar pendek */
 .auth-form h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 18px; }
+.auth-form h1:has(+ .auth-sub) { margin-bottom: 4px; }
+.auth-sub { margin: 0 0 20px; font-size: 15px; color: var(--ink-2); }
 .auth-form .flash { margin-bottom: 16px; }
 .auth-fields { gap: 14px; }
 
-/* Kolom berikon dengan label mengambang (referensi Timiva) */
+/* Kolom berikon (referensi Timiva) */
 .ofield { position: relative; display: grid; gap: 4px; }
-/* Label mengambang: di dalam kolom saat kosong, naik ke garis tepi saat fokus atau terisi. */
+/* Nama kolom tampil di dalam kolom selama kosong, hilang begitu kolom terisi. */
 .ofield > label {
-    position: absolute; z-index: 2; left: 44px; top: 26px; transform: translateY(-50%);
-    padding: 0 6px; font-size: 16px; font-weight: 500; color: var(--ink-3); line-height: 1.2;
-    pointer-events: none; background: transparent;
-    transition: top .16s var(--ease), font-size .16s var(--ease), color .16s var(--ease);
+    position: absolute; z-index: 2; left: 50px; top: 26px; transform: translateY(-50%);
+    font-size: 16px; color: var(--ink-3); line-height: 1.2; pointer-events: none;
 }
-.ofield:has(.input:focus) > label,
 .ofield:has(.input:not(:placeholder-shown)) > label,
-.ofield:has(.input:-webkit-autofill) > label {
-    top: 0; font-size: 13px; font-weight: 700; color: var(--accent);
-    background: linear-gradient(to bottom, var(--ground) 50%, #fff 50%);
-}
+.ofield:has(.input:-webkit-autofill) > label { display: none; }
 .ofield .input::placeholder { color: transparent; }
-.ofield .input:focus::placeholder { color: var(--ink-3); }
 .ofield-icon { position: absolute; z-index: 1; left: 18px; top: 26px; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
 .ofield .input { min-height: 52px; padding-left: 50px; border-radius: 18px; border-color: var(--rule-strong); }
 .ofield .input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }

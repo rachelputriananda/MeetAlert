@@ -26,9 +26,9 @@
         </div>
 
         <div class="ofield">
-            <label for="password">Password</label>
+            <label for="password">Password (minimal 8 karakter)</label>
             <x-icon name="lock-simple" class="icon ofield-icon" />
-            @include('partials.password', ['id' => 'password', 'name' => 'password', 'autocomplete' => 'new-password', 'minlength' => 8, 'placeholder' => 'Minimal 8 karakter'])
+            @include('partials.password', ['id' => 'password', 'name' => 'password', 'autocomplete' => 'new-password', 'minlength' => 8, 'placeholder' => ' '])
             @error('password')<p class="error"><x-icon name="warning-circle" :size="16" />{{ $message }}</p>@enderror
         </div>
 
