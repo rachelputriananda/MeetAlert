@@ -43,6 +43,11 @@
     const classic = new Audio('/alarm2.mp3');
     classic.loop = true;
     const preview = new Audio('/alarm2.mp3');
+    // Pratinjau memakai jalur suara sendiri supaya bisa dihentikan dan tidak menumpuk.
+    let previewBus = null;
+    let routeBus = null; // tujuan nada saat pattern() sedang menjadwalkan pratinjau
+    let previewKind = null;
+    let previewTimer = null;
 
     function context() {
         if (!audioContext) {
@@ -66,7 +71,7 @@
         gain.gain.exponentialRampToValueAtTime(volume, start + 0.04);
         gain.gain.exponentialRampToValueAtTime(0.001, start + length);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(routeBus || ctx.destination);
         osc.start(start);
         osc.stop(start + length + 0.05);
     }
@@ -141,18 +146,49 @@
             localStorage.setItem(KEY_ENABLED, 'true');
             startPolling();
         },
-        preview: async function (kind) {
-            Sound.stop();
+        playing: function () { return previewKind; },
+        stopPreview: function () {
+            clearTimeout(previewTimer);
             preview.pause();
             preview.currentTime = 0;
-            if (kind === 'klasik') {
-                await preview.play();
-            } else {
-                pattern(kind);
+            if (previewBus) {
+                const bus = previewBus;
+                bus.gain.setTargetAtTime(0, audioContext.currentTime, 0.02);
+                setTimeout(function () { bus.disconnect(); }, 150);
+                previewBus = null;
+            }
+            if (previewKind) {
+                previewKind = null;
+                document.dispatchEvent(new CustomEvent('meetalert:preview', { detail: null }));
+            }
+        },
+        preview: async function (kind) {
+            Sound.stop();
+            Sound.stopPreview();
+            previewKind = kind;
+            document.dispatchEvent(new CustomEvent('meetalert:preview', { detail: kind }));
+            const done = function () { if (previewKind === kind) Sound.stopPreview(); };
+            try {
+                if (kind === 'klasik') {
+                    preview.onended = done;
+                    await preview.play();
+                } else {
+                    const ctx = context();
+                    previewBus = ctx.createGain();
+                    previewBus.connect(ctx.destination);
+                    routeBus = previewBus;
+                    pattern(kind);
+                    routeBus = null;
+                    previewTimer = setTimeout(done, (LOOP[kind] || 2200) + 400);
+                }
+            } catch (error) {
+                done();
+                throw error;
             }
         },
         start: async function () {
             if (!Sound.enabled() || ringing) return;
+            Sound.stopPreview();
             ringing = true;
             try {
                 const kind = Sound.choice();

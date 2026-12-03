@@ -114,7 +114,8 @@ class GoogleCalendarService
      */
     public function status(User $user, bool $fresh = false): array
     {
-        $key = 'google-status:' . $user->id;
+        // Kunci ikut berubah saat kredensial atau token berubah, supaya status lama tidak bertahan lewat redeploy.
+        $key = self::statusKey($user);
 
         if ($fresh) {
             Cache::forget($key);
@@ -153,7 +154,12 @@ class GoogleCalendarService
 
     public static function forgetStatus(User $user): void
     {
-        Cache::forget('google-status:' . $user->id);
+        Cache::forget(self::statusKey($user));
+    }
+
+    private static function statusKey(User $user): string
+    {
+        return 'google-status:' . $user->id . ':' . md5(config('services.google.client_id') . '|' . $user->google_token);
     }
 
     public function delete(Meeting $meeting): void

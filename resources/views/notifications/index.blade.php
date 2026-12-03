@@ -36,7 +36,7 @@
                 @foreach ($sounds as $value => $label)
                     <div class="sound">
                         <label><input type="radio" name="sound" value="{{ $value }}"> {{ $label }}</label>
-                        <button type="button" class="btn btn-icon" data-preview="{{ $value }}" aria-label="Dengarkan {{ $label }}"><x-icon name="play" /></button>
+                        <button type="button" class="btn btn-icon" data-preview="{{ $value }}" data-label="{{ $label }}" aria-label="Dengarkan {{ $label }}" aria-pressed="false"><span data-icon-play><x-icon name="play" /></span><span data-icon-pause hidden><x-icon name="pause" /></span></button>
                     </div>
                 @endforeach
             </div>
@@ -139,7 +139,22 @@ document.addEventListener('DOMContentLoaded', function () {
         syncSound();
         preview(r.value);
     }));
-    document.querySelectorAll('[data-preview]').forEach((b) => b.addEventListener('click', () => preview(b.dataset.preview)));
+    // Tombol pratinjau: ketuk sekali putar, ketuk lagi berhenti; hanya satu suara berbunyi.
+    const previewButtons = document.querySelectorAll('[data-preview]');
+    previewButtons.forEach((b) => b.addEventListener('click', () => {
+        if (Sound.playing() === b.dataset.preview) Sound.stopPreview();
+        else preview(b.dataset.preview);
+    }));
+    document.addEventListener('meetalert:preview', (event) => {
+        previewButtons.forEach((b) => {
+            const on = b.dataset.preview === event.detail;
+            b.setAttribute('aria-pressed', String(on));
+            b.setAttribute('aria-label', (on ? 'Hentikan ' : 'Dengarkan ') + b.dataset.label);
+            b.querySelector('[data-icon-play]').hidden = on;
+            b.querySelector('[data-icon-pause]').hidden = !on;
+        });
+    });
+    window.addEventListener('pagehide', () => Sound.stopPreview());
 
     soundButton.addEventListener('click', async function () {
         if (Sound.enabled()) return preview(Sound.choice());
