@@ -34,7 +34,9 @@ class MeetingPushNotification extends Notification
             ->icon('/icons/icon-192.png')
             ->badge('/icons/icon-192.png')
             ->tag('meetalert-reminder')
-            ->vibrate([200, 100, 200])
+            ->renotify()
+            // Getar panjang seperti alarm; satu-satunya "bunyi" yang diizinkan saat HP terkunci adalah notifikasi sistem.
+            ->vibrate([600, 250, 600, 250, 600, 250, 1000])
             ->requireInteraction()
             ->data([
                 'url' => '/notifications'

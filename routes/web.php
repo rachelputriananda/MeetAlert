@@ -16,6 +16,18 @@ Route::get('/', [LoginController::class, 'showLogin'])
 Route::post('/login', [LoginController::class, 'login'])
     ->name('login.process');
 
+// Halaman hukum (dibutuhkan layar persetujuan Google)
+Route::view('/privasi', 'legal.privasi')->name('legal.privacy');
+Route::view('/ketentuan', 'legal.ketentuan')->name('legal.terms');
+
+// Masuk/daftar dengan Google + callback bersama (login dan kalender), di luar grup auth
+Route::get('/auth/google/login', [GoogleCalendarController::class, 'login'])
+    ->middleware('guest')
+    ->name('google.login');
+
+Route::get('/auth/google/callback', [GoogleCalendarController::class, 'callback'])
+    ->name('google.callback');
+
 // Halaman Daftar
 Route::get('/register', [LoginController::class, 'showRegister'])
     ->name('register');
@@ -58,8 +70,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/auth/google', [GoogleCalendarController::class, 'redirect'])
         ->name('google.redirect');
 
-    Route::get('/auth/google/callback', [GoogleCalendarController::class, 'callback'])
-        ->name('google.callback');
 
     Route::get('/google/status', [GoogleCalendarController::class, 'status'])
         ->name('google.status');

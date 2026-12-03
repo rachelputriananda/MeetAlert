@@ -12,25 +12,25 @@
 
     <div class="profile">
         <section class="sheet sheet-pad profile-id" aria-label="Akun">
-            @include('partials.avatar', ['size' => 72])
+            <form class="avatar-edit" method="POST" action="{{ route('profile.photo') }}" enctype="multipart/form-data" id="photoForm">
+                @csrf
+                @include('partials.avatar', ['size' => 72])
+                <input class="sr-only" type="file" id="photoInput" name="photo" accept="image/jpeg,image/png,image/webp">
+                <label class="avatar-pencil" for="photoInput" aria-label="{{ auth()->user()->avatar_path ? 'Ganti foto profil' : 'Pasang foto profil' }}"><x-icon name="pencil-simple" :size="16" /></label>
+            </form>
             <div class="profile-id-text">
                 <p class="profile-name">{{ auth()->user()->name }}</p>
                 <p class="profile-mail">{{ auth()->user()->email }}</p>
-                <div class="profile-photo-acts">
-                    <form method="POST" action="{{ route('profile.photo') }}" enctype="multipart/form-data" id="photoForm">
-                        @csrf
-                        <label class="btn btn-quiet btn-sm" for="photoInput"><x-icon name="camera" :size="18" /> {{ auth()->user()->avatar_path ? 'Ganti foto' : 'Pasang foto' }}</label>
-                        <input class="sr-only" type="file" id="photoInput" name="photo" accept="image/jpeg,image/png,image/webp">
-                    </form>
-                    @if (auth()->user()->avatar_path)
+                @if (auth()->user()->avatar_path)
+                    <div class="profile-photo-acts">
                         <form method="POST" action="{{ route('profile.photo.destroy') }}"
                               data-confirm="Hapus foto profil?" data-confirm-text="Foto diganti kembali dengan inisial nama Anda." data-confirm-ok="Hapus">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn btn-danger btn-sm" aria-label="Hapus foto profil"><x-icon name="trash" :size="18" /></button>
+                            <button type="submit" class="btn btn-quiet btn-sm"><x-icon name="trash" :size="16" /> Hapus foto</button>
                         </form>
-                    @endif
-                </div>
+                    </div>
+                @endif
                 @error('photo')<p class="error" style="margin-top: 8px; color: var(--danger); font-weight: 600; font-size: 14px;">{{ $message }}</p>@enderror
             </div>
         </section>
@@ -86,8 +86,7 @@ document.addEventListener('DOMContentLoaded', function () {
     photoInput.addEventListener('change', async function () {
         const file = photoInput.files[0];
         if (!file) return;
-        const label = document.querySelector('label[for="photoInput"]');
-        label.lastChild.textContent = ' Mengunggah...';
+        document.getElementById('photoForm').classList.add('is-uploading');
         try {
             const bitmap = await createImageBitmap(file);
             const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));

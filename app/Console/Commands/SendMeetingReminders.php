@@ -19,6 +19,8 @@ class SendMeetingReminders extends Command
 
     public function handle()
     {
+        $this->ulangiAlarm();
+
         $notifications = MeetingNotification::whereNull('sent_at')
             ->where('scheduled_at', '<=', Carbon::now())
             ->get();
@@ -157,5 +159,37 @@ class SendMeetingReminders extends Command
         $this->info($gagal . ' pengingat gagal diproses.');
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * Pengingat yang sudah terkirim tapi belum dimatikan dikirim ulang tiap menit, paling lama 3 menit,
+     * supaya HP yang terkunci tetap berbunyi dan bergetar seperti alarm.
+     */
+    private function ulangiAlarm(): void
+    {
+        $belumDimatikan = MeetingNotification::whereNotNull('sent_at')
+            ->where('is_read', false)
+            ->where('sent_at', '<=', Carbon::now()->subSeconds(50))
+            ->where('sent_at', '>=', Carbon::now()->subMinutes(3)->subSeconds(50))
+            ->get();
+
+        foreach ($belumDimatikan as $notification) {
+            $user = User::find($notification->user_id);
+            if (!$user) {
+                continue;
+            }
+
+            try {
+                app(WebPushChannel::class)->send(
+                    $user,
+                    new MeetingPushNotification('Masih berbunyi: ' . $notification->message)
+                );
+            } catch (\Throwable $e) {
+                Log::warning('MeetAlert: Gagal mengulang alarm.', [
+                    'notification_id' => $notification->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
     }
 }

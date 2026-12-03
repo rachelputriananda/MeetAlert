@@ -1,6 +1,6 @@
 // Naikkan versi tiap kali aset di STATIC_FILES berubah. Activate menghapus cache lama,
 // termasuk v3 yang sempat menyimpan halaman pribadi (dashboard, data meeting).
-const CACHE_NAME = 'meetalert-v7';
+const CACHE_NAME = 'meetalert-v8';
 
 // Hanya aset publik. Halaman yang butuh login dan JSON tidak pernah
 // disimpan, supaya data tidak tertinggal di perangkat setelah logout
@@ -78,14 +78,18 @@ self.addEventListener('push', (event) => {
         }
     }
 
+    // Pakai pola getar, tag, dan renotify dari server supaya pengingat ulang tetap bergetar.
     const options = {
         body: data.body,
-        icon: '/icons/icon-192.png',
-        badge: '/icons/icon-192.png',
+        icon: data.icon || '/icons/icon-192.png',
+        badge: data.badge || '/icons/icon-192.png',
+        tag: data.tag || 'meetalert-reminder',
+        renotify: data.renotify !== false,
+        silent: false,
         data: {
-            url: data.url || '/notifications'
+            url: (data.data && data.data.url) || data.url || '/notifications'
         },
-        vibrate: [200, 100, 200],
+        vibrate: data.vibrate || [500, 200, 500, 200, 800],
         requireInteraction: true
     };
 

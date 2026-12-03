@@ -812,3 +812,32 @@ select.input { appearance: none; padding-right: 40px; background: #fff url("data
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; } }
+
+/* Ikon pensil di pojok foto profil */
+.avatar-edit { position: relative; flex: none; margin: 0; }
+.avatar-pencil {
+    position: absolute; right: -2px; bottom: -2px;
+    display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent); color: #fff; box-shadow: 0 0 0 3px var(--paper);
+    transition: background-color .15s var(--ease), transform .12s var(--ease);
+}
+.avatar-pencil:hover { background: var(--accent-hover); }
+.avatar-pencil:active { transform: scale(0.92); }
+#photoInput:focus-visible + .avatar-pencil, .avatar-pencil:focus-visible { outline: 3px solid var(--cover-2); outline-offset: 2px; }
+.avatar-edit.is-uploading .avatar { opacity: .5; }
+.avatar-edit.is-uploading .avatar-pencil { background: var(--cover); }
+.avatar-edit.is-uploading .avatar-pencil .icon { animation: spin .9s linear infinite; }
+
+/* Masuk/daftar dengan Google */
+.btn-google { background: #fff; color: var(--ink); border-color: var(--control-line); gap: 12px; }
+.btn-google:hover { background: var(--tint-2); color: var(--ink); }
+.or-line { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--ink-3); font-size: 13px; font-weight: 600; }
+.or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--rule-strong); }
+
+/* Halaman hukum */
+.legal { max-width: 65ch; }
+.legal h2 { font-size: 18px; font-weight: 750; margin: 24px 0 8px; }
+.legal p, .legal li { color: var(--ink-2); line-height: 1.6; }
+.legal p + p { margin-top: 10px; }
+.legal ul { padding-left: 20px; margin: 0; display: grid; gap: 6px; }
+.legal code { font-size: 14px; background: var(--tint-2); padding: 1px 6px; border-radius: 6px; }
