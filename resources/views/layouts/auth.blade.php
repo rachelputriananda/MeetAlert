@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>@yield('title') - MeetAlert</title>
     <link rel="icon" href="/favicon.ico">
-    <link rel="stylesheet" href="/css/meetalert.css?v=4">
+    <link rel="stylesheet" href="/css/meetalert.css?v=5">
     @include('partials.pwa')
 </head>
 <body>

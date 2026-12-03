@@ -50,7 +50,7 @@
 
 html { -webkit-text-size-adjust: 100%; }
 
-html { accent-color: var(--accent); caret-color: var(--accent); scrollbar-color: var(--rule-strong) var(--ground); }
+html { accent-color: var(--accent); caret-color: var(--accent); scrollbar-color: var(--rule-strong) var(--ground); -webkit-tap-highlight-color: transparent; }
 
 body {
     margin: 0;
@@ -204,9 +204,16 @@ button:disabled { cursor: not-allowed; }
     display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
     min-height: var(--tabbar);
     padding: 4px 6px max(4px, env(safe-area-inset-bottom));
-    background: var(--sheet);
-    border-top: 1px solid var(--rule);
+    /* Latar dan garis atas digambar dua lapis bertopeng supaya ada cekungan melengkung di bawah tombol tambah. */
+    --notch: 40px;
 }
+.tabbar::before, .tabbar::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none;
+    -webkit-mask: radial-gradient(circle var(--notch) at 50% var(--notch-y, 0px), transparent calc(var(--notch) - 0.5px), #000 var(--notch)) top / 100% 100% no-repeat;
+            mask: radial-gradient(circle var(--notch) at 50% var(--notch-y, 0px), transparent calc(var(--notch) - 0.5px), #000 var(--notch)) top / 100% 100% no-repeat;
+}
+.tabbar::before { top: 0; background: var(--rule-strong); }
+.tabbar::after { top: 1px; --notch-y: -1px; --notch: 39px; background: var(--sheet); }
 .tab {
     display: grid; justify-items: center; gap: 2px;
     min-height: 52px; padding: 6px 2px;
@@ -219,13 +226,16 @@ button:disabled { cursor: not-allowed; }
 .tab[aria-current="page"] .icon { background: var(--tint); border-radius: 999px; }
 .tab .icon { width: 44px; height: 28px; padding: 3px 12px; }
 .tab-write {
-    justify-self: center;
+    justify-self: center; align-self: start;
     display: grid; place-items: center;
-    width: 52px; height: 52px; border-radius: 16px;
+    /* Pusat tombol sedikit di atas tepi bilah, mengambang di dalam cekungan. */
+    width: 60px; height: 60px; margin-top: -40px; border-radius: 50%;
     background: var(--accent); color: #fff;
-    box-shadow: 0 6px 16px rgba(135, 59, 80, 0.32);
+    box-shadow: 0 6px 14px rgba(92, 34, 52, 0.3);
+    transition: transform .15s var(--ease), background-color .15s var(--ease);
 }
 .tab-write:hover { background: var(--accent-hover); color: #fff; }
+.tab-write:active { transform: scale(0.94); }
 
 .page {
     width: 100%; max-width: 1180px; margin: 0 auto;
