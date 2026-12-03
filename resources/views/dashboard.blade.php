@@ -121,7 +121,7 @@
         const n = nextMeeting();
         const slot = $('nextSlot');
         if (!n) {
-            slot.innerHTML = '<div class="next"><span class="next-title">Belum ada meeting yang akan datang.</span>' +
+            slot.innerHTML = '<div class="next"><span class="next-title">Belum ada agenda yang akan datang.</span>' +
                 '<span class="next-meta"><a href="' + createUrl + '" style="text-decoration:underline">Tulis agenda baru</a></span></div>';
             return;
         }
@@ -176,7 +176,7 @@
         const body = $('dayBody');
         if (!list.length) {
             body.innerHTML = '<div class="empty" style="border-top:1px solid var(--rule)"><strong>Halaman ini masih kosong.</strong>' +
-                '<span>Tidak ada meeting pada ' + longDate(selected) + '.</span>' +
+                '<span>Tidak ada agenda pada ' + longDate(selected) + '.</span>' +
                 '<a class="btn btn-quiet" href="' + createUrl + '?tanggal=' + iso(selected) + '">Tulis agenda di tanggal ini</a></div>';
             return;
         }
