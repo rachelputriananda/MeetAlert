@@ -131,6 +131,17 @@ Route::middleware('auth')->group(function () {
         ]);
     })->name('push-subscriptions.destroy');
 
+    // Admin: kelola pengguna
+    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\AdminController::class, 'index'])->name('index');
+        Route::get('/pengguna', [\App\Http\Controllers\AdminController::class, 'users'])->name('users');
+        Route::get('/pengguna/{user}', [\App\Http\Controllers\AdminController::class, 'show'])->name('users.show');
+        Route::post('/pengguna/{user}/admin', [\App\Http\Controllers\AdminController::class, 'toggleAdmin'])->name('users.admin');
+        Route::post('/pengguna/{user}/status', [\App\Http\Controllers\AdminController::class, 'toggleDisabled'])->name('users.status');
+        Route::post('/pengguna/{user}/password', [\App\Http\Controllers\AdminController::class, 'resetPassword'])->name('users.password');
+        Route::delete('/pengguna/{user}', [\App\Http\Controllers\AdminController::class, 'destroy'])->name('users.destroy');
+    });
+
     // Logout
     Route::post('/logout', [LoginController::class, 'logout'])
         ->name('logout');

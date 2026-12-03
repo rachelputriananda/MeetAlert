@@ -24,11 +24,31 @@ class User extends Authenticatable
             : null;
     }
 
+    public function meetings()
+    {
+        return $this->hasMany(Meeting::class, 'created_by');
+    }
+
+    // Admin: ditandai di aplikasi, atau emailnya ada di ADMIN_EMAILS (admin pertama, tidak bisa dicabut dari aplikasi).
+    public function isAdmin(): bool
+    {
+        return $this->is_admin || $this->isEnvAdmin();
+    }
+
+    public function isEnvAdmin(): bool
+    {
+        $emails = array_filter(array_map(fn ($e) => strtolower(trim($e)), explode(',', (string) config('app.admin_emails'))));
+
+        return in_array(strtolower($this->email), $emails, true);
+    }
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
+            'disabled_at' => 'datetime',
         ];
     }
 }

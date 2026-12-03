@@ -1,4 +1,4 @@
-@php($u = auth()->user())
+@php($u = $avatarUser ?? auth()->user())
 @if ($u->avatarUrl())
     <img class="avatar avatar-img {{ $class ?? '' }}" src="{{ $u->avatarUrl() }}" alt="" width="{{ $size }}" height="{{ $size }}" style="width: {{ $size }}px; height: {{ $size }}px;">
 @else

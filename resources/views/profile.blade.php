@@ -35,6 +35,14 @@
             </div>
         </section>
 
+        @if (auth()->user()->isAdmin())
+            <a class="sheet sheet-pad admin-entry" href="{{ route('admin.index') }}">
+                <span class="perm-icon"><x-icon name="shield-check" :size="22" /></span>
+                <span class="perm-body"><strong>Admin</strong><span>Kelola pengguna dan pantau pemakaian.</span></span>
+                <x-icon name="caret-right" :size="18" />
+            </a>
+        @endif
+
         <section class="sheet sheet-pad" aria-labelledby="googleTitle" data-google-status data-state="unknown">
             <div class="row-between">
                 <h2 class="section-title" id="googleTitle">Google Calendar</h2>

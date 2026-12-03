@@ -15,6 +15,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // Email admin pertama, pisahkan dengan koma (env Coolify ADMIN_EMAILS).
+    'admin_emails' => env('ADMIN_EMAILS', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

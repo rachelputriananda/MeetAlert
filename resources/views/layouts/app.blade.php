@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') - MeetAlert</title>
     <link rel="icon" href="/favicon.ico">
-    <link rel="stylesheet" href="/css/meetalert.css?v=16">
+    <link rel="stylesheet" href="/css/meetalert.css?v=17">
     @include('partials.pwa')
 </head>
 @php
@@ -42,6 +42,9 @@
                         <x-icon :name="$item['icon']" /> {{ $item['label'] === 'Alarm' ? 'Alarm & notifikasi' : $item['label'] }}
                     </a>
                 @endforeach
+                @if (auth()->user()->isAdmin())
+                    <a class="rail-link" href="{{ route('admin.index') }}" aria-current="{{ $current('admin.*') }}"><x-icon name="shield-check" /> Admin</a>
+                @endif
             </nav>
 
             <div class="rail-foot">
@@ -148,6 +151,7 @@
         <div class="confirm-icon">
             <span data-confirm-icon="trash"><x-icon name="trash" :size="24" /></span>
             <span data-confirm-icon="logout" hidden><x-icon name="sign-out" :size="24" /></span>
+            <span data-confirm-icon="shield" hidden><x-icon name="shield-check" :size="24" /></span>
         </div>
         <h2 class="welcome-title" id="confirmTitle"></h2>
         <p class="welcome-text" id="confirmText"></p>

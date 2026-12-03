@@ -28,6 +28,7 @@ services:
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-https://meetalert.zafii.tech/auth/google/callback}
+      - ADMIN_EMAILS=${ADMIN_EMAILS:-}
     volumes:
       - storage:/var/www/html/storage
     healthcheck:
