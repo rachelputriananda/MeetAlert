@@ -903,18 +903,28 @@ a.user-row:hover { background: var(--tint-2); }
 .auth-form { width: 100%; max-width: 420px; margin-block: auto; } /* tengah vertikal, tetap aman bila layar pendek */
 .auth-form h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 18px; }
 .auth-form .flash { margin-bottom: 16px; }
-.auth-fields { gap: 18px; }
+.auth-fields { gap: 14px; }
 
-/* Kolom berikon dengan label di garis tepi */
+/* Kolom berikon dengan label mengambang (referensi Timiva) */
 .ofield { position: relative; display: grid; gap: 4px; }
+/* Label mengambang: di dalam kolom saat kosong, naik ke garis tepi saat fokus atau terisi. */
 .ofield > label {
-    position: absolute; z-index: 1; top: 0; left: 44px; transform: translateY(-50%);
-    padding: 0 6px; font-size: 13px; font-weight: 700; color: var(--accent); line-height: 1.2;
+    position: absolute; z-index: 2; left: 44px; top: 26px; transform: translateY(-50%);
+    padding: 0 6px; font-size: 16px; font-weight: 500; color: var(--ink-3); line-height: 1.2;
+    pointer-events: none; background: transparent;
+    transition: top .16s var(--ease), font-size .16s var(--ease), color .16s var(--ease);
+}
+.ofield:has(.input:focus) > label,
+.ofield:has(.input:not(:placeholder-shown)) > label,
+.ofield:has(.input:-webkit-autofill) > label {
+    top: 0; font-size: 13px; font-weight: 700; color: var(--accent);
     background: linear-gradient(to bottom, var(--ground) 50%, #fff 50%);
 }
+.ofield .input::placeholder { color: transparent; }
+.ofield .input:focus::placeholder { color: var(--ink-3); }
 .ofield-icon { position: absolute; z-index: 1; left: 18px; top: 26px; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
 .ofield .input { min-height: 52px; padding-left: 50px; border-radius: 18px; border-color: var(--rule-strong); }
-.ofield .input:focus { border-color: var(--accent); }
+.ofield .input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .ofield:focus-within .ofield-icon { color: var(--accent); }
 .ofield .password .btn-icon { min-height: 50px; }
 .ofield .error { display: flex; gap: 6px; align-items: flex-start; font-size: 14px; font-weight: 600; color: var(--danger); }
@@ -939,9 +949,9 @@ a.user-row:hover { background: var(--tint-2); }
     .auth-logo img { width: 40px; height: 40px; }
     .auth-page { padding-top: 16px; }
     .auth-form h1 { font-size: 22px; margin-bottom: 14px; }
-    .auth-fields { gap: 14px; }
+    .auth-fields { gap: 12px; }
     .ofield .input, .btn-lg { min-height: 48px; }
-    .ofield-icon { top: 24px; }
+    .ofield-icon, .ofield > label { top: 24px; }
     .ofield .password .btn-icon { min-height: 46px; }
     .auth-form .or-line { margin: 12px 0; }
     .auth-alt { margin-top: 10px; }

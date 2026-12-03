@@ -24,7 +24,7 @@
         <div class="ofield">
             <label for="email">Email</label>
             <x-icon name="envelope-simple" class="icon ofield-icon" />
-            <input class="input" type="email" id="email" name="email" value="{{ old('email') }}"
+            <input class="input" type="email" id="email" name="email" placeholder=" " value="{{ old('email') }}"
                 autocomplete="email" inputmode="email" required autofocus
                 @if ($errors->any()) aria-invalid="true" aria-describedby="loginError" @endif>
         </div>
@@ -32,7 +32,7 @@
         <div class="ofield">
             <label for="password">Password</label>
             <x-icon name="lock-simple" class="icon ofield-icon" />
-            @include('partials.password', ['id' => 'password', 'name' => 'password', 'autocomplete' => 'current-password'])
+            @include('partials.password', ['id' => 'password', 'name' => 'password', 'autocomplete' => 'current-password', 'placeholder' => ' '])
         </div>
 
         <button type="submit" class="btn btn-primary btn-block btn-lg">Masuk</button>

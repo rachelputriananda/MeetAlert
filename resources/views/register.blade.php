@@ -12,7 +12,7 @@
         <div class="ofield">
             <label for="name">Nama lengkap</label>
             <x-icon name="user" class="icon ofield-icon" />
-            <input class="input" type="text" id="name" name="name" value="{{ old('name') }}" autocomplete="name" required autofocus
+            <input class="input" type="text" id="name" name="name" placeholder=" " value="{{ old('name') }}" autocomplete="name" required autofocus
                 @error('name') aria-invalid="true" aria-describedby="nameError" @enderror>
             @error('name')<p class="error" id="nameError"><x-icon name="warning-circle" :size="16" />{{ $message }}</p>@enderror
         </div>
@@ -20,7 +20,7 @@
         <div class="ofield">
             <label for="email">Email</label>
             <x-icon name="envelope-simple" class="icon ofield-icon" />
-            <input class="input" type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="email" inputmode="email" required
+            <input class="input" type="email" id="email" name="email" placeholder=" " value="{{ old('email') }}" autocomplete="email" inputmode="email" required
                 @error('email') aria-invalid="true" aria-describedby="emailError" @enderror>
             @error('email')<p class="error" id="emailError"><x-icon name="warning-circle" :size="16" />{{ $message }}</p>@enderror
         </div>
@@ -35,7 +35,7 @@
         <div class="ofield">
             <label for="password_confirmation">Ulangi password</label>
             <x-icon name="lock-simple" class="icon ofield-icon" />
-            @include('partials.password', ['id' => 'password_confirmation', 'name' => 'password_confirmation', 'autocomplete' => 'new-password'])
+            @include('partials.password', ['id' => 'password_confirmation', 'name' => 'password_confirmation', 'autocomplete' => 'new-password', 'placeholder' => ' '])
         </div>
 
         <button type="submit" class="btn btn-primary btn-block btn-lg">Buat akun</button>
