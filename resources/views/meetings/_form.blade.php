@@ -15,7 +15,7 @@
 @endif
 
 <div class="field">
-    <label for="title">Judul meeting</label>
+    <label for="title">Nama agenda</label>
     <input class="input" type="text" id="title" name="title" value="{{ $val('title') }}" maxlength="255" required
         @unless ($m) autofocus @endunless
         @error('title') aria-invalid="true" aria-describedby="titleError" @enderror>

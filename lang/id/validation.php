@@ -21,7 +21,7 @@ return [
         'name' => 'nama lengkap',
         'email' => 'email',
         'password' => 'password',
-        'title' => 'judul meeting',
+        'title' => 'nama agenda',
         'agenda' => 'catatan',
         'meeting_date' => 'tanggal',
         'start_time' => 'jam mulai',
