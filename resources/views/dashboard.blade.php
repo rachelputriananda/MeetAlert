@@ -121,8 +121,7 @@
         const n = nextMeeting();
         const slot = $('nextSlot');
         if (!n) {
-            slot.innerHTML = '<div class="next"><span class="next-title">Belum ada agenda yang akan datang.</span>' +
-                '<span class="next-meta"><a href="' + createUrl + '" style="text-decoration:underline">Tulis agenda baru</a></span></div>';
+            slot.innerHTML = '<div class="next"><span class="next-title">Belum ada agenda yang akan datang.</span></div>';
             return;
         }
         const day = same(n.d, today) ? 'Hari ini' : DAYS[n.d.getDay()] + ', ' + n.d.getDate() + ' ' + MONTHS[n.d.getMonth()];
