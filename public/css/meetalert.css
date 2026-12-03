@@ -204,16 +204,18 @@ button:disabled { cursor: not-allowed; }
     display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
     min-height: var(--tabbar);
     padding: 4px 6px max(4px, env(safe-area-inset-bottom));
-    /* Latar dan garis atas digambar dua lapis bertopeng supaya ada cekungan melengkung di bawah tombol tambah. */
-    --notch: 40px;
+    /* Latar + garis atas: sisi kiri/kanan datar, tengah kurva SVG berlengkung halus (cradle) di bawah tombol tambah. */
 }
-.tabbar::before, .tabbar::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none;
-    -webkit-mask: radial-gradient(circle var(--notch) at 50% var(--notch-y, 0px), transparent calc(var(--notch) - 0.5px), #000 var(--notch)) top / 100% 100% no-repeat;
-            mask: radial-gradient(circle var(--notch) at 50% var(--notch-y, 0px), transparent calc(var(--notch) - 0.5px), #000 var(--notch)) top / 100% 100% no-repeat;
+.tabbar::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+        linear-gradient(var(--rule-strong), var(--rule-strong)) left top / calc(50% - 63px) 1px no-repeat,
+        linear-gradient(var(--rule-strong), var(--rule-strong)) right top / calc(50% - 63px) 1px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 44'%3E%3Cpath d='M0 0H14C26 0 27 5 30 12A36 36 0 0 0 98 12C101 5 102 0 114 0H128V44H0Z' fill='%23fffafb'/%3E%3Cpath d='M0 .5H14C26 .5 27 5 30 12A36 36 0 0 0 98 12C101 5 102 .5 114 .5H128' fill='none' stroke='%23e3b6c2'/%3E%3C/svg%3E") center top / 128px 44px no-repeat,
+        linear-gradient(var(--sheet), var(--sheet)) left top / calc(50% - 63px) 100% no-repeat,
+        linear-gradient(var(--sheet), var(--sheet)) right top / calc(50% - 63px) 100% no-repeat,
+        linear-gradient(var(--sheet), var(--sheet)) center 43px / 128px 100% no-repeat;
 }
-.tabbar::before { top: 0; background: var(--rule-strong); }
-.tabbar::after { top: 1px; --notch-y: -1px; --notch: 39px; background: var(--sheet); }
 .tab {
     display: grid; justify-items: center; gap: 2px;
     min-height: 52px; padding: 6px 2px;
