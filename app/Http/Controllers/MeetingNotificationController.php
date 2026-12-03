@@ -46,9 +46,11 @@ class MeetingNotificationController extends Controller
 
     public function checkAlarm()
     {
+        // Yang sudah jatuh tempo ikut berbunyi walau penjadwal server belum memprosesnya.
         $notifications = MeetingNotification::where('user_id', Auth::id())
-            ->whereNotNull('sent_at')
             ->where('is_read', false)
+            ->where(fn ($q) => $q->whereNotNull('sent_at')
+                ->orWhereBetween('scheduled_at', [now()->subMinutes(30), now()]))
             ->get(['id', 'message']);
 
         return response()->json($notifications);

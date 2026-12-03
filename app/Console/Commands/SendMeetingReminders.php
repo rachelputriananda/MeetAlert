@@ -39,62 +39,21 @@ class SendMeetingReminders extends Command
                     );
                 }
 
-                // Kirim Web Push dan ambil laporan aslinya.
-                $reports = app(WebPushChannel::class)->send(
-                    $user,
-                    new MeetingPushNotification($notification->message)
-                );
+                // Tandai jatuh tempo dulu: alarm di aplikasi membaca sent_at, jadi tidak boleh
+                // tertahan oleh push yang gagal (HP tanpa izin notifikasi atau langganan kedaluwarsa).
+                // Pengingat yang tertunda lebih dari 30 menit (mis. server mati) dicatat terlewat, tidak dibunyikan.
+                $terlewat = Carbon::parse($notification->scheduled_at)->lt(Carbon::now()->subMinutes(30));
 
-                // Tidak ada laporan berarti tidak ada subscription
-                // yang berhasil diproses oleh channel.
-                if (empty($reports)) {
-                    $gagal++;
-
-                    Log::error('MeetAlert: Tidak ada laporan Web Push.', [
-                        'notification_id' => $notification->id,
-                        'user_id' => $notification->user_id,
-                        'keterangan' => 'Subscription kosong atau tidak ditemukan.',
-                    ]);
-
-                    continue;
-                }
-
-                $semuaBerhasil = true;
-
-                foreach ($reports as $report) {
-                    if (!$report->isSuccess()) {
-                        $semuaBerhasil = false;
-
-                        Log::error('MeetAlert: Web Push gagal.', [
-                            'notification_id' => $notification->id,
-                            'user_id' => $notification->user_id,
-                            'alasan' => $report->getReason(),
-                            'subscription_kedaluwarsa' =>
-                                $report->isSubscriptionExpired(),
-                            'status_http' =>
-                                $report->getResponse()?->getStatusCode(),
-                        ]);
-                    }
-                }
-
-                // Jangan tandai terkirim jika ada laporan gagal.
-                if (!$semuaBerhasil) {
-                    $gagal++;
-                    continue;
-                }
-
-                // Semua laporan berhasil.
                 $notification->update([
                     'sent_at' => Carbon::now(),
+                    'is_read' => $terlewat,
                 ]);
+
+                if (!$terlewat) {
+                    $this->kirimPush($user, $notification->message, $notification->id);
+                }
 
                 $berhasil++;
-
-                Log::info('MeetAlert: Web Push berhasil diterima layanan push.', [
-                    'notification_id' => $notification->id,
-                    'user_id' => $notification->user_id,
-                    'jumlah_laporan' => count($reports),
-                ]);
 
                 // Proses agenda berulang.
                 $meeting = Meeting::find($notification->meeting_id);
@@ -179,16 +138,49 @@ class SendMeetingReminders extends Command
                 continue;
             }
 
-            try {
-                app(WebPushChannel::class)->send(
-                    $user,
-                    new MeetingPushNotification('Masih berbunyi: ' . $notification->message)
-                );
-            } catch (\Throwable $e) {
-                Log::warning('MeetAlert: Gagal mengulang alarm.', [
-                    'notification_id' => $notification->id,
-                    'error' => $e->getMessage(),
-                ]);
+            $this->kirimPush($user, 'Masih berbunyi: ' . $notification->message, $notification->id);
+        }
+    }
+
+    /**
+     * Kirim Web Push ke semua perangkat pengguna. Gagal di satu perangkat tidak menghentikan pengingat;
+     * langganan yang sudah kedaluwarsa dihapus supaya tidak gagal terus.
+     */
+    private function kirimPush(User $user, string $message, int $notificationId): void
+    {
+        try {
+            $reports = app(WebPushChannel::class)->send($user, new MeetingPushNotification($message));
+        } catch (\Throwable $e) {
+            Log::error('MeetAlert: Web Push gagal dikirim.', [
+                'notification_id' => $notificationId,
+                'error' => $e->getMessage(),
+            ]);
+
+            return;
+        }
+
+        if (empty($reports)) {
+            Log::info('MeetAlert: Pengguna belum punya langganan notifikasi HP.', [
+                'notification_id' => $notificationId,
+                'user_id' => $user->id,
+            ]);
+
+            return;
+        }
+
+        foreach ($reports as $report) {
+            if ($report->isSuccess()) {
+                continue;
+            }
+
+            Log::warning('MeetAlert: Web Push ke satu perangkat gagal.', [
+                'notification_id' => $notificationId,
+                'alasan' => $report->getReason(),
+                'kedaluwarsa' => $report->isSubscriptionExpired(),
+            ]);
+
+            if ($report->isSubscriptionExpired()) {
+                $user->deletePushSubscription($report->getEndpoint());
             }
         }
     }

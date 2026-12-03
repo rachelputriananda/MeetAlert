@@ -690,7 +690,8 @@ select.input { appearance: none; padding-right: 40px; background: #fff url("data
     .auth-cover .brand { font-size: 20px; }
     .auth-cover .brand img { width: 36px; height: 36px; border-radius: 10px; }
     .auth-cover > .auth-tag { display: none; }
-    .auth-page { align-content: start; padding: 12px 20px max(20px, env(safe-area-inset-bottom)); }
+    .auth-page { display: flex; flex-direction: column; align-items: center; padding: 12px 20px max(20px, env(safe-area-inset-bottom)); }
+    .auth-form { margin-block: auto; } /* tengah vertikal, tetap aman bila layar terlalu pendek */
     .auth-form h1 { font-size: 24px; margin-bottom: 12px; }
     .auth-sheet { padding: 14px 16px; }
     .auth-sheet .input { min-height: 42px; padding-top: 8px; padding-bottom: 8px; }
