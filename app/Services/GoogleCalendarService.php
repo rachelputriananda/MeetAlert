@@ -141,7 +141,8 @@ class GoogleCalendarService
                 }
 
                 $calendar = new Calendar($this->getClient($user));
-                $calendar->calendars->get('primary');
+                // Scope MeetAlert hanya calendar.events, jadi periksa lewat daftar acara (calendars.get butuh izin baca kalender).
+                $calendar->events->listEvents('primary', ['maxResults' => 1]);
 
                 return ['connected' => true, 'reason' => 'Agenda baru ikut tersimpan di Google Calendar.'];
             } catch (\Throwable $e) {
