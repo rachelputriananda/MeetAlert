@@ -54,6 +54,10 @@ Route::middleware('auth')->group(function () {
                 'title',
                 'meeting_date',
                 'start_time',
+                'end_time',
+                'location',
+                'agenda',
+                'notes',
                 'repeat_type',
                 'reminder_before_minutes',
                 'status'

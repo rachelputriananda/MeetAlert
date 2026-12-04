@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') - MeetAlert</title>
     <link rel="icon" href="/favicon.ico">
-    <link rel="stylesheet" href="/css/meetalert.css?v=23">
+    <link rel="stylesheet" href="/css/meetalert.css?v=24">
     @include('partials.pwa')
 </head>
 @php
@@ -97,7 +97,6 @@
                 @else
                     <x-icon name="user-circle" :size="22" />
                 @endif
-                <span class="gdot" data-google-status data-state="unknown" aria-hidden="true"></span>
             </span>Profil
         </a>
     </nav>

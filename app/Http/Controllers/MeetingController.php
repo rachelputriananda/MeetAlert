@@ -153,8 +153,7 @@ class MeetingController extends Controller
             'status' => 'completed'
         ]);
 
-        return redirect()->route('meetings.index')
-            ->with('success', 'Agenda berhasil ditandai selesai.');
+        return back()->with('success', 'Agenda berhasil ditandai selesai.');
     }
 
     public function destroy(
