@@ -488,7 +488,7 @@
     }
 
     async function check() {
-        if (checking || !checkUrl || document.hidden) return;
+        if (checking || !checkUrl) return;
         checking = true;
         try {
             const response = await fetch(checkUrl, {
@@ -516,7 +516,7 @@
         clearInterval(pollTimer);
         check();
         // Suara aktif: periksa tiap 3 detik seperti sebelumnya. Tanpa suara cukup tiap 20 detik untuk spanduk.
-        pollTimer = setInterval(check, Sound.enabled() ? 3000 : 20000);
+        pollTimer = setInterval(check, Sound.enabled() ? 3000 : 5000);
     }
 
     if (checkUrl) {

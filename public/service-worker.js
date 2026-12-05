@@ -1,3 +1,4 @@
+
 // Naikkan versi tiap kali aset di STATIC_FILES berubah. Activate menghapus cache lama,
 // termasuk v3 yang sempat menyimpan halaman pribadi (dashboard, data meeting).
 const CACHE_NAME = 'meetalert-v8';
@@ -101,7 +102,7 @@ self.addEventListener('push', (event) => {
                 options
             ),
 
-            // Kirim perintah ke halaman MeetAlert
+            // Kirim perintah ke halaman MeetAlert yang sedang terbuka
             self.clients.matchAll({
                 type: 'window',
                 includeUncontrolled: true
@@ -126,10 +127,11 @@ self.addEventListener('notificationclick', (event) => {
         self.clients.matchAll({
             type: 'window',
             includeUncontrolled: true
-        }).then((windowClients) => {
+        }).then(async (windowClients) => {
             for (const client of windowClients) {
                 if (client.url.startsWith(self.location.origin)) {
-                    return client.focus().then(() => client.navigate(url));
+                    await client.navigate(url);
+                    return client.focus();
                 }
             }
 
