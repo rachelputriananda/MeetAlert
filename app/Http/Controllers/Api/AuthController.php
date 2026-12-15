@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Google\Client as GoogleClient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -74,6 +76,100 @@ class AuthController extends Controller
                 'is_admin' => $user->isAdmin(),
             ],
         ]);
+    }
+
+    // GOOGLE LOGIN FLUTTER
+    public function googleLogin(Request $request)
+    {
+        $validated = $request->validate([
+            'id_token' => 'required|string',
+        ]);
+
+        try {
+            $clientId = config('services.google.client_id');
+
+            if (!$clientId) {
+                return response()->json([
+                    'message' => 'Konfigurasi Google belum tersedia.',
+                ], 500);
+            }
+
+            $client = new GoogleClient([
+                'client_id' => $clientId,
+            ]);
+
+            $payload = $client->verifyIdToken($validated['id_token']);
+
+            if (!$payload) {
+                return response()->json([
+                    'message' => 'Token Google tidak valid.',
+                ], 401);
+            }
+
+            $email = strtolower(trim($payload['email'] ?? ''));
+
+            $emailVerified = filter_var(
+                $payload['email_verified'] ?? false,
+                FILTER_VALIDATE_BOOLEAN
+            );
+
+            if (!$email || !$emailVerified) {
+                return response()->json([
+                    'message' => 'Email Google belum terverifikasi.',
+                ], 401);
+            }
+
+            if (empty($payload['sub'])) {
+                return response()->json([
+                    'message' => 'Identitas akun Google tidak valid.',
+                ], 401);
+            }
+
+            // Cari akun berdasarkan email Google yang sudah terverifikasi.
+            $user = User::where('email', $email)->first();
+
+            // Jika belum ada, buat akun MeetAlert baru.
+            if (!$user) {
+                $user = User::create([
+                    'name' => $payload['name'] ?? $email,
+                    'email' => $email,
+                    'password' => Str::random(64),
+                ]);
+            }
+
+            // Tolak akun yang dinonaktifkan.
+            if ($user->disabled_at) {
+                return response()->json([
+                    'message' => 'Akun Anda dinonaktifkan. Hubungi admin MeetAlert.',
+                ], 403);
+            }
+
+            // Google sudah memverifikasi alamat email ini.
+            if (!$user->email_verified_at) {
+                $user->email_verified_at = now();
+                $user->save();
+            }
+
+            $token = $user->createToken('meetalert-flutter')->plainTextToken;
+
+            return response()->json([
+                'message' => 'Login Google berhasil.',
+                'token' => $token,
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'avatar_url' => $user->avatarUrl(),
+                    'is_admin' => $user->isAdmin(),
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'message' => 'Login Google gagal. Silakan coba lagi.',
+            ], 500);
+        }
     }
 
     // LOGOUT FLUTTER
