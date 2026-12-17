@@ -24,4 +24,14 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function avatarUrl(): ?string
+    {
+        return null;
+    }
+
+    public function isAdmin(): bool
+    {
+        return false;
+    }
 }
