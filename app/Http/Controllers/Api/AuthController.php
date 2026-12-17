@@ -7,7 +7,9 @@ use App\Models\User;
 use Google\Client as GoogleClient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+
 
 class AuthController extends Controller
 {
@@ -163,7 +165,15 @@ class AuthController extends Controller
                     'is_admin' => $user->isAdmin(),
                 ],
             ]);
+
         } catch (\Throwable $e) {
+            Log::error('MeetAlert Google Login Error', [
+                'exception' => get_class($e),
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
             report($e);
 
             return response()->json([
